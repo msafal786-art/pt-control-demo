@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>SS Royal · PT Control</title>
+<title>Gurmukh Singh · PT Control</title>
 <style>
 :root{
   --bg:#0e1116; --surface:#161b22; --surface2:#1c2230; --line:#262d3a;
@@ -289,7 +289,7 @@ details.grp>summary:hover{background:var(--surface2)}
     let _r = 987654321; const rnd = () => { _r = (_r * 1103515245 + 12345) & 0x7fffffff; return _r / 0x7fffffff; };
     const st = { gyms: [], users: [], packages: [], client_packages: [], sessions: [], audit: [], assessments: [], settings: {}, seq: { session: 0, cp: 0, audit: 0, assessment: 0 } };
 
-    st.gyms.push({ id: 1, name: 'SS Royal', location: 'Civil Lines' });
+    st.gyms.push({ id: 1, name: 'Gurmukh Singh', location: 'Civil Lines' });
 
     const trainers = [['Aman Singh', 'training'], ['Karan Verma', 'training'], ['Mohit Rana', 'available'], ['Raj Kumar', 'available'], ['Harpreet Gill', 'break']];
     const clients = [['Rahul Sharma', 31, 'Fat Loss'], ['Simran Kaur', 28, 'Toning'], ['Arjun Singh', 35, 'Muscle Gain'], ['Neha Gupta', 26, 'General Fitness'], ['Karan Mehta', 40, 'Weight Loss'], ['Priya Nair', 29, 'Strength'], ['Vikram Bose', 33, 'Endurance'], ['Anjali Rao', 24, 'Toning']];
@@ -417,7 +417,7 @@ details.grp>summary:hover{background:var(--surface2)}
   }
 
   // ---- persistence (survive reloads; falls back to memory) ----
-  const KEY = 'ptControlDB_v2';
+  const KEY = 'ptControlDB_v3';
   function load() {
     try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return; } } catch (e) {}
     S = seed(); save();
@@ -756,8 +756,8 @@ async function renderLogin() {
   stopTimer();
   app.innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <div class="login-badge">SS</div>
-    <div class="brand-logo">SS <span>ROYAL</span></div>
+    <div class="login-badge">GS</div>
+    <div class="brand-logo">GURMUKH <span>SINGH</span></div>
     <div class="brand-sub">Personal Training Studio</div>
     <div class="powered">Powered by <b>PT Control</b></div>
     <div class="login-err" id="loginErr"></div>
@@ -792,7 +792,7 @@ async function renderLogin() {
 // ============================ SHELLS ============================
 function topbar(right) {
   return `<div class="topbar">
-    <div class="brand"><span class="club-dot">SS</span>SS <span>Royal</span><small>PT Control</small></div>
+    <div class="brand"><span class="club-dot">GS</span>Gurmukh <span>Singh</span><small>PT Control</small></div>
     <div class="top-right">${right || ''}</div>
   </div>`;
 }
