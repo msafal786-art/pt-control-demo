@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>SS Royal · PT Control</title>
+<style>
+:root{
+  --bg:#0e1116; --surface:#161b22; --surface2:#1c2230; --line:#262d3a;
+  --text:#e6edf3; --muted:#8b96a5; --faint:#5b6675;
+  --brand:#4f7cff; --brand-d:#3b63e0; --green:#2ea043; --green-s:#2f6b3a;
+  --gold:#e3b23c; --gold-2:#c8962a;
+  --amber:#d29922; --red:#f85149; --purple:#a371f7;
+  --radius:14px; --shadow:0 2px 10px rgba(0,0,0,.35);
+  --maxw:1180px;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body{font-size:15px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:15px}
+.hidden{display:none!important}
+
+/* ---------- Login ---------- */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(1200px 600px at 50% -10%,#1a2338,var(--bg))}
+.login-card{width:100%;max-width:360px;text-align:center}
+.login-badge{width:70px;height:70px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:25px;letter-spacing:1px;color:#1a1205;
+  background:linear-gradient(145deg,#f2d375,var(--gold-2));box-shadow:0 8px 24px rgba(200,150,42,.4)}
+.brand-logo{font-size:30px;font-weight:800;letter-spacing:1px}
+.brand-logo span{color:var(--gold)}
+.brand-sub{color:var(--muted);margin:6px 0 6px;font-size:14px}
+.powered{color:var(--faint);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:26px}
+.powered b{color:var(--brand)}
+.field{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;color:var(--text);margin-bottom:12px;outline:none}
+.field:focus{border-color:var(--brand)}
+.remember{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin:4px 2px 18px;text-align:left}
+.btn{width:100%;background:var(--brand);color:#fff;border:none;border-radius:12px;padding:14px;
+  font-weight:700;font-size:15px;transition:background .15s}
+.btn:hover{background:var(--brand-d)}
+.btn:active{transform:translateY(1px)}
+.btn-lg{padding:16px;font-size:16px}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--line)}
+.btn-green{background:var(--green)} .btn-green:hover{filter:brightness(1.08)}
+.btn-red{background:var(--red)} .btn-danger-ghost{background:transparent;border:1px solid var(--red);color:var(--red)}
+.forgot{display:block;margin-top:18px;color:var(--muted);font-size:14px}
+.login-err{color:var(--red);font-size:13px;min-height:18px;margin-bottom:6px}
+.demo-hint{margin-top:26px;font-size:12px;color:var(--faint);line-height:1.7}
+.demo-hint b{color:var(--muted)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.chip:hover{border-color:var(--brand);color:var(--text)}
+
+/* ---------- App frame ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.topbar .brand{font-weight:800;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
+.topbar .brand .club-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;letter-spacing:.5px;color:#1a1205;background:linear-gradient(145deg,#f2d375,var(--gold-2))}
+.topbar .brand span{color:var(--gold)}
+.topbar .brand small{color:var(--faint);font-weight:600;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-left:2px}
+.top-right{display:flex;align-items:center;gap:14px}
+.icon-btn{position:relative;background:none;border:none;color:var(--muted);font-size:18px}
+.badge-dot{position:absolute;top:-3px;right:-4px;background:var(--red);color:#fff;border-radius:10px;
+  font-size:10px;font-weight:700;min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+.who{font-size:13px;color:var(--muted)}
+.who b{color:var(--text)}
+
+/* mobile trainer/client shell */
+.mobile-shell{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:74px}
+.page{padding:18px 16px}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:var(--surface);border-top:1px solid var(--line);display:flex;z-index:40}
+.bottom-nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 11px;
+  color:var(--faint);font-size:10.5px;font-weight:600}
+.bottom-nav a .ic{font-size:19px}
+.bottom-nav a.active{color:var(--brand)}
+
+/* ---------- FM desktop shell ---------- */
+.fm-shell{display:flex;min-height:calc(100vh - 53px)}
+.sidebar{width:210px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:14px 10px}
+.sidebar a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--muted);
+  font-weight:600;font-size:14px;margin-bottom:2px}
+.sidebar a .ic{width:18px;text-align:center}
+.sidebar a:hover{background:var(--surface2);color:var(--text)}
+.sidebar a.active{background:var(--brand);color:#fff}
+.fm-main{flex:1;padding:24px 28px;max-width:calc(var(--maxw));min-width:0}
+@media(max-width:680px){
+  .sidebar{width:56px}.sidebar a span.lbl{display:none}.fm-main{padding:16px}
+}
+
+/* ---------- Common UI ---------- */
+.h1{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:2px}
+.h2{font-size:17px;font-weight:700;margin:0 0 12px}
+.sub{color:var(--muted);font-size:13px}
+.greeting{font-size:22px;font-weight:800}
+.section-label{color:var(--faint);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  margin:24px 0 10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card.tap{cursor:pointer;transition:border-color .15s,transform .05s}
+.card.tap:hover{border-color:var(--brand)}
+.card.tap:active{transform:scale(.995)}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.right{margin-left:auto}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrap{display:flex;flex-wrap:wrap;gap:12px}
+.grid{display:grid;gap:12px}
+.stat-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:6px 0}
+.stat-3 .num{font-size:26px;font-weight:800}
+.stat-3 .lbl{font-size:12px;color:var(--muted)}
+.big-num{font-size:40px;font-weight:800;letter-spacing:-1px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.kpi .num{font-size:30px;font-weight:800}
+.kpi .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.kpi.red{border-color:#5a2a2a}.kpi.red .num{color:var(--red)}
+.kpi.amber .num{color:var(--amber)} .kpi.green .num{color:var(--green)}
+
+.progress{height:8px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:8px 0}
+.progress > i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.progress.green > i{background:var(--green)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.pill.valid{background:#123b1e;color:#4ade80} .pill.pending{background:#3a2f10;color:#fbbf24}
+.pill.disputed{background:#3f1717;color:#fb7185} .pill.cancelled{background:#2a2f38;color:#9aa5b5}
+.pill.scheduled{background:#16233f;color:#7aa2ff} .pill.in_progress{background:#0e2e33;color:#34d399}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.live{background:var(--green);box-shadow:0 0 0 3px #2ea04333;animation:pulse 1.6s infinite}
+.dot.on{background:var(--green)} .dot.available{background:var(--brand)} .dot.break{background:var(--amber)} .dot.off{background:var(--faint)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2ea04355}70%{box-shadow:0 0 0 7px #2ea04300}100%{box-shadow:0 0 0 0 #2ea04300}}
+
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:none}
+.time-col{width:56px;font-weight:700;font-size:13px;color:var(--muted)}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:var(--brand);flex-shrink:0}
+
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th{text-align:left;padding:12px 14px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;border-bottom:1px solid var(--line);background:var(--surface)}
+td{padding:12px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+tr.tap{cursor:pointer} tr.tap:hover{background:var(--surface2)}
+
+.form-label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.radio-row{display:flex;gap:10px;flex-wrap:wrap}
+.radio-opt{flex:1;min-width:90px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:11px;
+  background:var(--surface);font-size:14px;font-weight:600;color:var(--muted)}
+.radio-opt.sel{border-color:var(--brand);color:var(--text);background:#16233f}
+textarea.field{resize:vertical;min-height:80px}
+
+.checklist{margin:10px 0}
+.checklist div{display:flex;align-items:center;gap:9px;padding:7px 0;color:var(--text)}
+.checklist .ok{color:var(--green)}
+.loc-box{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.loc-ok{color:var(--green);font-weight:600;display:flex;align-items:center;gap:7px}
+
+.timer{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:1px;margin:10px 0}
+.center{text-align:center}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:var(--surface2);
+  border:1px solid var(--line);color:var(--text);padding:12px 18px;border-radius:12px;box-shadow:var(--shadow);
+  z-index:100;font-size:14px;max-width:90%}
+.toast.err{border-color:var(--red);color:#fca5a5}
+.toast.ok{border-color:var(--green-s)}
+
+.confirm-screen{max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.qr{width:150px;height:150px;margin:16px auto;background:
+  repeating-conic-gradient(#0b0e13 0 25%, #e6edf3 0 50%) 50%/18px 18px;border:6px solid #e6edf3;border-radius:10px}
+
+.back-link{color:var(--muted);font-size:13px;margin-bottom:14px;display:inline-flex;gap:6px;align-items:center}
+.back-link:hover{color:var(--text)}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:none}.kv .k{color:var(--muted)}
+.tag-live{color:var(--green);font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+
+.alert{border-radius:12px;padding:14px 16px;margin-bottom:12px;border:1px solid}
+.alert.red{background:#2a1515;border-color:#5a2a2a}
+.alert.yellow{background:#2a2410;border-color:#5a4d1a}
+.alert.green{background:#122a17;border-color:#2f6b3a}
+.investigate{margin-top:10px}
+
+.role-switch{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:13px;color:var(--text)}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:600}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+select.field{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b96a5' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select{max-width:170px}
+.money{font-weight:800}
+.hl{color:var(--brand)}
+
+/* ===================== Client onboarding + assessment ===================== */
+.req{color:var(--gold);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--faint);font-style:italic;margin:4px 0 2px}
+.calcbox{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:700;color:var(--hl,#4f7cff)}
+.bp{display:flex;align-items:center;gap:8px}
+.bp .field{flex:1}
+
+/* yes/no toggle */
+.yesno{display:inline-flex;gap:8px;margin-top:2px}
+.yn{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:8px 20px;font-weight:600}
+.yn.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* PAR-Q */
+.parq-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.parq-row:last-child{border-bottom:none}
+.parq-q{font-size:13.5px;margin-bottom:8px}
+
+/* test rows */
+.trow{padding:9px 0;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:none}
+.trow-name{font-size:13.5px;font-weight:600;margin-bottom:6px}
+.trow-ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.field.sm{padding:8px 10px;border-radius:9px;font-size:13px}
+.field.xs{width:52px;text-align:center;flex:0 0 auto}
+.field.note{flex:1;min-width:120px}
+
+/* groups / phases */
+.grp-card{padding:14px}
+.grp-title{font-weight:700;font-size:14px;margin-bottom:8px}
+details.grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+details.grp>summary{list-style:none;cursor:pointer;padding:13px 14px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"▸";color:var(--faint);transition:transform .15s}
+details.grp[open]>summary::after{transform:rotate(90deg)}
+details.grp>summary:hover{background:var(--surface2)}
+.grp-body{padding:4px 14px 14px}
+.phase{margin-top:22px}
+.phase-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.phase-num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+
+/* phase chips */
+.pchips{display:flex;gap:7px;overflow-x:auto;padding:12px 0 4px;position:sticky;top:53px;background:var(--bg);z-index:20}
+.pchip{white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:600;flex:0 0 auto}
+.pchip:hover{border-color:var(--brand);color:var(--text)}
+
+/* save bar */
+.save-bar{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);margin:18px -16px -18px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:30}
+.fm-main .save-bar{margin:18px -28px -24px;padding:14px 28px}
+.mobile-shell .save-bar{bottom:62px}
+.ameter{font-size:13px;font-weight:700;color:var(--amber);background:var(--surface2);border:1px solid var(--line);padding:7px 12px;border-radius:20px}
+.ameter.done{color:var(--green)}
+.notice{margin:6px 0 2px 18px;font-size:13px;color:var(--muted);line-height:1.8}
+
+/* assessment badge on client cards */
+.abadge{margin-top:10px;font-size:12px;font-weight:600;border-top:1px solid var(--line);padding-top:9px}
+.abadge.ok{color:var(--green)}
+.abadge.draft{color:var(--amber)}
+.abadge.none{color:var(--faint)}
+
+/* standalone-only: small reset banner */
+#resetBar{position:fixed;bottom:8px;right:8px;z-index:200;opacity:.55;font-size:11px}
+#resetBar button{background:var(--surface2);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer}
+#resetBar button:hover{color:var(--text)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="resetBar"><button onclick="if(confirm('Reset all demo data to its original state?')){window.PTDB.reset();location.reload();}">↺ Reset demo</button></div>
+<script>
+'use strict';
+// ================= PT CONTROL — in-browser backend (offline single-file demo) =================
+// A faithful port of server.js + db.js that runs entirely in the browser against in-memory
+// arrays, so the app works from a double-clicked HTML file with no Node/server. Deterministic
+// seed (seeded RNG) so the demo looks identical on every load. Also runnable under Node for tests.
+(function () {
+  const L = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+  const nowISO = () => L(new Date());
+
+  // ---- state ----
+  let S; // {gyms,users,packages,client_packages,sessions,audit,settings,seq}
+
+  function seed() {
+    const now = new Date('2026-09-11T09:00:00');
+    let _r = 987654321; const rnd = () => { _r = (_r * 1103515245 + 12345) & 0x7fffffff; return _r / 0x7fffffff; };
+    const st = { gyms: [], users: [], packages: [], client_packages: [], sessions: [], audit: [], assessments: [], settings: {}, seq: { session: 0, cp: 0, audit: 0, assessment: 0 } };
+
+    st.gyms.push({ id: 1, name: 'SS Royal', location: 'Civil Lines' });
+
+    const trainers = [['Aman Singh', 'training'], ['Karan Verma', 'training'], ['Mohit Rana', 'available'], ['Raj Kumar', 'available'], ['Harpreet Gill', 'break']];
+    const clients = [['Rahul Sharma', 31, 'Fat Loss'], ['Simran Kaur', 28, 'Toning'], ['Arjun Singh', 35, 'Muscle Gain'], ['Neha Gupta', 26, 'General Fitness'], ['Karan Mehta', 40, 'Weight Loss'], ['Priya Nair', 29, 'Strength'], ['Vikram Bose', 33, 'Endurance'], ['Anjali Rao', 24, 'Toning']];
+
+    st.users.push({ id: 1, name: 'Guri (FM)', role: 'fm', phone: '9990001111', email: 'guri@ptcontrol.app', password: '1234', gym_id: 1, status: 'on' });
+    let uid = 10;
+    trainers.forEach(([name, status], i) => {
+      st.users.push({ id: uid++, name, role: 'trainer', phone: '90000000' + i, email: name.split(' ')[0].toLowerCase() + '@ptcontrol.app', password: '1234', gym_id: 1, status });
+    });
+    uid = 100;
+    clients.forEach(([name, age, goal]) => {
+      st.users.push({ id: uid++, name, role: 'client', phone: '80000' + (uid - 1), email: name.split(' ')[0].toLowerCase() + '@client.app', password: '1234', gym_id: 1, age, goal, membership: 'Active', status: 'active' });
+    });
+
+    st.packages.push({ id: 1, name: '30 Session Package', price: 30000, sessions: 30, validity_days: 90 });
+    st.packages.push({ id: 2, name: '60 Session Package', price: 55000, sessions: 60, validity_days: 180 });
+    st.packages.push({ id: 3, name: '20 Session Package', price: 22000, sessions: 20, validity_days: 60 });
+
+    const assign = [[100, 10, 1, 18], [101, 10, 1, 24], [102, 10, 3, 8], [103, 11, 1, 12], [104, 11, 2, 30], [105, 12, 1, 15], [106, 12, 3, 6], [107, 13, 1, 20]];
+    const pkgSessions = { 1: 30, 2: 60, 3: 20 };
+    assign.forEach(([c, t, p, used]) => {
+      const start = new Date('2026-08-01T00:00:00');
+      const expiry = new Date(start); expiry.setDate(expiry.getDate() + (p === 2 ? 180 : p === 3 ? 60 : 90));
+      st.client_packages.push({ id: ++st.seq.cp, client_id: c, trainer_id: t, package_id: p, sessions_total: pkgSessions[p], sessions_used: used, start_date: L(start).slice(0, 10), expiry_date: L(expiry).slice(0, 10), active: 1 });
+    });
+
+    let scode = 1;
+    const mkCode = (d) => `PT-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(scode++).padStart(5, '0')}`;
+    const conds = ['Excellent', 'Good', 'Average'];
+    const uname = (id) => { const u = st.users.find(x => x.id === id); return u ? u.name : 'System'; };
+    function audit(sid, actorId, action, detail, ts) {
+      st.audit.push({ id: ++st.seq.audit, session_id: sid, actor_id: actorId, actor_name: uname(actorId), action, detail, ts: ts || L(now) });
+    }
+    function addSession(trainer, client, dateStr, hour, min, status) {
+      const d = new Date(`${dateStr}T${String(hour).padStart(2, '0')}:${String(min).padStart(2, '0')}:00`);
+      const schedEnd = new Date(d); schedEnd.setHours(schedEnd.getHours() + 1);
+      const startJit = new Date(d); startJit.setMinutes(startJit.getMinutes() + Math.floor(rnd() * 3));
+      const endJit = new Date(schedEnd); endJit.setSeconds(Math.floor(rnd() * 40));
+      const dur = Math.round((endJit - startJit) / 60000);
+      const code = mkCode(d);
+      let actualStart = null, actualEnd = null, confirmedAt = null, confirmMethod = null, condition = null;
+      if (['valid', 'pending', 'disputed'].includes(status)) { actualStart = L(startJit); actualEnd = L(endJit); condition = conds[Math.floor(rnd() * 3)]; }
+      if (status === 'valid') { confirmedAt = L(new Date(endJit.getTime() - 20000)); confirmMethod = 'Client QR'; }
+      const sid = ++st.seq.session;
+      st.sessions.push({
+        id: sid, code, trainer_id: trainer, client_id: client, gym_id: 1, session_type: 'Personal Training',
+        scheduled_start: L(d), scheduled_end: L(schedEnd), duration_min: status === 'scheduled' ? 60 : dur,
+        actual_start: actualStart, actual_end: actualEnd, status, trainer_notes: null, client_condition: condition,
+        confirmed_at: confirmedAt, confirm_method: confirmMethod, dispute_reason: null, dispute_detail: null,
+        inside_gym: 1, created_at: actualStart || L(d),
+      });
+      if (actualStart) audit(sid, trainer, 'Trainer started session', code, actualStart);
+      if (actualEnd) audit(sid, trainer, 'Trainer submitted session', code, actualEnd);
+      if (confirmedAt) audit(sid, client, 'Client confirmed session', code, confirmedAt);
+      if (status === 'disputed') audit(sid, client, 'Client reported issue', 'Session was cancelled', actualEnd);
+      return sid;
+    }
+
+    const pairs = assign.map(a => [a[1], a[0]]);
+    for (let day = 1; day <= 10; day++) {
+      const dateStr = `2026-09-${String(day).padStart(2, '0')}`;
+      pairs.forEach(([t, c], idx) => {
+        if (rnd() < 0.8) {
+          let status = 'valid'; const roll = rnd();
+          if (roll > 0.97) status = 'disputed'; else if (roll > 0.93) status = 'cancelled'; else if (roll > 0.9) status = 'pending';
+          addSession(t, c, dateStr, 9 + (idx % 8), (idx % 2) * 30, status);
+        }
+      });
+    }
+    addSession(10, 101, '2026-09-11', 9, 0, 'valid');
+    addSession(10, 100, '2026-09-11', 10, 0, 'scheduled');
+    addSession(10, 102, '2026-09-11', 11, 30, 'scheduled');
+    addSession(10, 103, '2026-09-11', 16, 0, 'scheduled');
+    addSession(10, 105, '2026-09-11', 18, 0, 'scheduled');
+    addSession(11, 104, '2026-09-11', 11, 5, 'pending');
+    addSession(12, 106, '2026-09-11', 11, 10, 'pending');
+    addSession(13, 107, '2026-09-11', 12, 0, 'disputed');
+
+    function makeLive(trainer, client, startedMinsAgo) {
+      const s = new Date(now.getTime() - startedMinsAgo * 60000);
+      const sched = new Date(s); sched.setSeconds(0); sched.setMinutes(0);
+      const sid = ++st.seq.session;
+      st.sessions.push({
+        id: sid, code: mkCode(s), trainer_id: trainer, client_id: client, gym_id: 1, session_type: 'Personal Training',
+        scheduled_start: L(sched), scheduled_end: L(new Date(sched.getTime() + 3600000)), duration_min: 60,
+        actual_start: L(s), actual_end: null, status: 'in_progress', trainer_notes: null, client_condition: null,
+        confirmed_at: null, confirm_method: null, dispute_reason: null, dispute_detail: null, inside_gym: 1, created_at: L(s),
+      });
+      audit(sid, trainer, 'Trainer started session', st.sessions[st.sessions.length - 1].code, L(s));
+    }
+    makeLive(10, 100, 38);
+    makeLive(11, 101, 6);
+
+    st.settings.incentive_rules = {
+      tiers: [{ min: 0, max: 40, rate: 150 }, { min: 41, max: 60, rate: 200 }, { min: 61, max: 80, rate: 250 }, { min: 81, max: null, rate: 300 }],
+      bonuses: [{ label: '90%+ confirmation rate', threshold: 90, amount: 2000 }, { label: '95%+ confirmation rate', threshold: 95, amount: 4000 }],
+      penalties: { disputed: 500, invalid: 1000 },
+    };
+    st.settings.locked_months = [];
+
+    // A sample completed assessment for Rahul (client 100) so the onboarding output is visible in the demo.
+    st.assessments.push({
+      id: ++st.seq.assessment, client_id: 100, trainer_id: 10, status: 'complete',
+      created_at: '2026-08-01T10:00:00', updated_at: '2026-08-01T10:40:00', completed_at: '2026-08-01T10:40:00',
+      data: {
+        parq: ['no', 'no', 'no', 'no', 'yes', 'no', 'no'], parq_notes: 'Old right-knee niggle, pain-free now.',
+        med_history: 'Right knee pain 2 yrs ago (resolved). No surgeries. No medication.',
+        exp: 'Beginner', freq: '3', primary_goal: 'Fat loss', goal_detail: 'Lose ~8 kg, build base conditioning.',
+        consent: 'yes', rhr: '68', bp: { sys: '124', dia: '80' }, height: '176', weight: '86', waist: '96',
+        'post_ant.summary': 'Minor deviations', 'post_lat.summary': 'Minor deviations', 'post_post.summary': 'Within normal limits',
+        'mobkey.shoulder': { res: 'Normal' }, 'mobkey.thoracic': { res: 'Limited ROM', note: 'Stiff upper back' },
+        'mobkey.hip': { res: 'Normal' }, 'mobkey.hamstring': { res: 'Limited ROM', note: 'SLR ~60°' }, 'mobkey.ankle': { res: 'Limited ROM', note: 'Knee-to-wall 6cm' },
+        'fnkey.squat': { res: 'Poor control', note: 'Heels lift, knees cave slightly' }, 'fnkey.hinge': { res: 'Normal' }, 'fnkey.lunge': { res: 'Normal' },
+        'stkey.pushup': { res: 'Normal', R: '12' }, 'stkey.row': { res: 'Normal' }, 'stkey.core': { res: 'Normal', note: 'Plank 45s' }, 'stkey.squatreps': { res: 'Normal', R: '18' },
+        'balkey.sl': { res: 'Asymmetry (R)', L: '30', R: '18' },
+        cardio_test: 'Talk test', cardio_result: 'Comfortable to RPE 6; recovered in ~2 min.', rpe: '6',
+        strengths: 'Good pressing and pulling base, solid hinge, motivated and consistent availability.',
+        limitations: 'Limited ankle dorsiflexion and thoracic extension; squat depth/control to build gradually; monitor the old right knee.',
+        priorities: 'Ankle + thoracic mobility, glute activation and squat pattern, Zone-2 conditioning for fat loss.',
+        rationale: 'Start with tempo goblet squats to box, hinge-dominant lower work, horizontal push/pull, daily mobility; progress depth as DF improves.',
+      },
+    });
+
+    return st;
+  }
+
+  // ---- persistence (survive reloads; falls back to memory) ----
+  const KEY = 'ptControlDB_v2';
+  function load() {
+    try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return; } } catch (e) {}
+    S = seed(); save();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function reset() { S = seed(); save(); }
+
+  // ---- helpers ----
+  const users = () => S.users;
+  const user = (id) => S.users.find(u => u.id === id);
+  const pubUser = (u) => ({ id: u.id, name: u.name, role: u.role, gym_id: u.gym_id, status: u.status });
+  const sess = (id) => S.sessions.find(s => s.id === id);
+  const monthOf = (s) => (s.actual_start || s.scheduled_start).slice(0, 7);
+  const dayOf = (s) => (s.actual_start || s.scheduled_start).slice(0, 10);
+  const auditAdd = (sid, actorId, action, detail) => S.audit.push({ id: ++S.seq.audit, session_id: sid, actor_id: actorId, actor_name: actorId ? (user(actorId) || {}).name : 'System', action, detail: detail || '', ts: nowISO() });
+
+  function computeIncentive(trainerId, month) {
+    const rules = S.settings.incentive_rules;
+    const rows = S.sessions.filter(s => s.trainer_id === trainerId && monthOf(s) === month);
+    const counts = { valid: 0, pending: 0, disputed: 0, cancelled: 0, scheduled: 0, in_progress: 0 };
+    rows.forEach(r => counts[r.status] = (counts[r.status] || 0) + 1);
+    const valid = counts.valid;
+    const completedAttempts = counts.valid + counts.pending + counts.disputed;
+    const confirmRate = completedAttempts ? (counts.valid / completedAttempts) * 100 : 0;
+    const tier = rules.tiers.find(t => valid >= t.min && (t.max === null || valid <= t.max)) || rules.tiers[0];
+    const rate = tier.rate, base = valid * rate;
+    let bonus = 0; const bonusHits = [];
+    rules.bonuses.slice().sort((a, b) => a.threshold - b.threshold).forEach(b => { if (confirmRate >= b.threshold) { bonus = b.amount; bonusHits.push(b.label); } });
+    const penalty = counts.disputed * rules.penalties.disputed;
+    return { valid, rate, base, bonus, bonusHits, penalty, estimate: base + bonus - penalty, counts, confirmRate: Math.round(confirmRate * 10) / 10, tier };
+  }
+
+  function leakageFlags() {
+    const flags = [];
+    const trainerIds = [...new Set(S.sessions.filter(s => s.actual_start).map(s => s.trainer_id))];
+    trainerIds.forEach(tid => {
+      const rows = S.sessions.filter(s => s.trainer_id === tid && s.actual_start).sort((a, b) => a.actual_start < b.actual_start ? -1 : 1);
+      let near = 0;
+      for (let i = 1; i < rows.length; i++) { const gap = (new Date(rows[i].actual_start) - new Date(rows[i - 1].actual_start)) / 60000; if (gap >= 0 && gap < 2) near++; }
+      if (near >= 1) flags.push({ level: 'red', trainer_id: tid, trainer: user(tid).name, title: `${near + 1} sessions started within 2 minutes of another`, kind: 'overlap' });
+    });
+    trainerIds.forEach(tid => {
+      const c = S.sessions.filter(s => s.trainer_id === tid && s.status === 'pending').length;
+      if (c >= 2) flags.push({ level: 'red', trainer_id: tid, trainer: user(tid).name, title: `${c} sessions marked complete but client confirmation missing`, kind: 'unconfirmed' });
+    });
+    return flags;
+  }
+
+  function sessionDetail(id) {
+    const s = sess(id); if (!s) return null;
+    const t = user(s.trainer_id), c = user(s.client_id), g = S.gyms.find(x => x.id === s.gym_id);
+    return Object.assign({}, s, { trainer_name: t.name, client_name: c.name, gym_name: g.name, gym_location: g.location, audit: S.audit.filter(a => a.session_id === id).slice().sort((a, b) => a.ts < b.ts ? -1 : 1) });
+  }
+
+  // ---- router ----  handle(method, path(no /api prefix), body) -> {status, body}
+  function handle(method, rawPath, body) {
+    body = body || {};
+    const [path, qs] = rawPath.split('?');
+    const Q = new URLSearchParams(qs || '');
+    const seg = path.split('/').filter(Boolean); // e.g. ['trainer','10','home']
+    const ok = (b) => ({ status: 200, body: b });
+    const err = (code, msg) => ({ status: code, body: { error: msg } });
+    const P = (i) => decodeURIComponent(seg[i]);
+    const N = (i) => +seg[i];
+    const M = (i) => path.match(i);
+
+    try {
+      if (method === 'POST' && path === '/login') {
+        const id = (body.identifier || '').trim().toLowerCase();
+        const u = S.users.find(x => x.email.toLowerCase() === id || x.phone === id);
+        if (!u || body.password !== u.password) return err(401, 'Invalid credentials');
+        return ok(pubUser(u));
+      }
+      if (method === 'GET' && path === '/users') return ok(S.users.map(u => ({ id: u.id, name: u.name, role: u.role })));
+
+      // /trainer/:id/...
+      if (seg[0] === 'trainer' && seg[2] === 'clients' && method === 'GET') {
+        const tid = N(1);
+        const rows = S.client_packages.filter(cp => cp.trainer_id === tid && cp.active).map(cp => {
+          const u = user(cp.client_id); const p = S.packages.find(x => x.id === cp.package_id);
+          const next = S.sessions.filter(s => s.trainer_id === tid && s.client_id === cp.client_id && (s.status === 'scheduled' || s.status === 'in_progress') && s.scheduled_start >= '2026-09-11T00:00:00').sort((a, b) => a.scheduled_start < b.scheduled_start ? -1 : 1)[0];
+          const a = S.assessments.filter(x => x.client_id === u.id).slice(-1)[0];
+          return { id: u.id, name: u.name, age: u.age, goal: u.goal, membership: u.membership, sessions_total: cp.sessions_total, sessions_used: cp.sessions_used, package_id: cp.package_id, start_date: cp.start_date, expiry_date: cp.expiry_date, pkg_name: p.name, next: next ? next.scheduled_start : null, assessment: a ? a.status : null };
+        }).sort((a, b) => a.name < b.name ? -1 : 1);
+        return ok(rows);
+      }
+      if (seg[0] === 'trainer' && seg[2] === 'home' && method === 'GET') {
+        const tid = N(1); const today = '2026-09-11';
+        const todays = S.sessions.filter(s => s.trainer_id === tid && dayOf(s) === today).map(s => Object.assign({}, s, { client_name: user(s.client_id).name })).sort((a, b) => a.scheduled_start < b.scheduled_start ? -1 : 1);
+        const completed = todays.filter(s => ['valid', 'pending'].includes(s.status)).length;
+        const pending = todays.filter(s => ['scheduled', 'in_progress'].includes(s.status)).length;
+        const next = todays.find(s => s.status === 'scheduled') || todays.find(s => s.status === 'in_progress');
+        return ok({ trainer: pubUser(user(tid)), today: todays, count: todays.length, completed, pending, next });
+      }
+      if (seg[0] === 'trainer' && seg[2] === 'sessions' && method === 'GET') {
+        const tid = N(1);
+        const rows = S.sessions.filter(s => s.trainer_id === tid).map(s => Object.assign({}, s, { client_name: user(s.client_id).name })).sort((a, b) => (a.actual_start || a.scheduled_start) < (b.actual_start || b.scheduled_start) ? 1 : -1).slice(0, 100);
+        const counts = { valid: 0, pending: 0, cancelled: 0, disputed: 0, scheduled: 0, in_progress: 0 };
+        rows.forEach(r => counts[r.status]++);
+        return ok({ rows, counts, total: rows.length });
+      }
+      if (seg[0] === 'trainer' && seg[2] === 'incentive' && method === 'GET') return ok(computeIncentive(N(1), '2026-09'));
+
+      // /client/:id ...
+      if (seg[0] === 'client' && seg.length === 2 && method === 'GET') {
+        const cid = N(1); const u = user(cid); if (!u) return err(404, 'not found');
+        const cp0 = S.client_packages.find(cp => cp.client_id === cid && cp.active);
+        const cp = cp0 ? Object.assign({}, cp0, { pkg_name: S.packages.find(p => p.id === cp0.package_id).name, pkg_sessions: S.packages.find(p => p.id === cp0.package_id).sessions }) : null;
+        const history = S.sessions.filter(s => s.client_id === cid).map(s => Object.assign({}, s, { trainer_name: user(s.trainer_id).name })).sort((a, b) => (a.actual_start || a.scheduled_start) < (b.actual_start || b.scheduled_start) ? 1 : -1).slice(0, 40);
+        const a0 = S.assessments.filter(x => x.client_id === cid).slice(-1)[0];
+        const a = a0 ? { id: a0.id, status: a0.status, updated_at: a0.updated_at, completed_at: a0.completed_at } : null;
+        return ok({ client: { id: u.id, name: u.name, age: u.age, goal: u.goal, membership: u.membership, phone: u.phone, gender: u.gender }, package: cp, history, assessment: a });
+      }
+      // CREATE client (+ optional package) + a draft assessment
+      if (seg[0] === 'clients' && seg.length === 1 && method === 'POST') {
+        if (!body.name || !body.name.trim()) return err(400, 'Name is required.');
+        const id = Math.max(107, ...S.users.map(u => u.id)) + 1;
+        const first = body.name.trim().split(' ')[0].toLowerCase();
+        S.users.push({ id, name: body.name.trim(), role: 'client', phone: body.phone || '', email: body.email || `${first}${Date.now() % 1000}@client.app`, password: '1234', gym_id: 1, age: body.age || null, goal: body.goal || null, gender: body.gender || null, membership: 'Active', status: 'active' });
+        const tid = body.trainer_id || null;
+        if (body.package_id && tid) {
+          const p = S.packages.find(x => x.id === body.package_id);
+          if (p) {
+            const start = body.start_date ? new Date(body.start_date) : new Date();
+            const expiry = new Date(start); expiry.setDate(expiry.getDate() + (p.validity_days || 90));
+            S.client_packages.push({ id: ++S.seq.cp, client_id: id, trainer_id: tid, package_id: p.id, sessions_total: p.sessions, sessions_used: 0, start_date: L(start).slice(0, 10), expiry_date: L(expiry).slice(0, 10), active: 1 });
+          }
+        }
+        const ts = nowISO();
+        const aid = ++S.seq.assessment;
+        S.assessments.push({ id: aid, client_id: id, trainer_id: tid, status: 'draft', data: {}, created_at: ts, updated_at: ts, completed_at: null });
+        save();
+        return ok({ client_id: id, assessment_id: aid });
+      }
+      // GET assessment (full)
+      if (seg[0] === 'client' && seg[2] === 'assessment' && method === 'GET') {
+        const cid = N(1); const a = S.assessments.filter(x => x.client_id === cid).slice(-1)[0];
+        return ok({ assessment: a || null });
+      }
+      // SAVE assessment
+      if (seg[0] === 'client' && seg[2] === 'assessment' && method === 'POST') {
+        const cid = N(1); const ts = nowISO();
+        const status = body.status === 'complete' ? 'complete' : 'draft';
+        let a = S.assessments.filter(x => x.client_id === cid).slice(-1)[0];
+        if (!a) { a = { id: ++S.seq.assessment, client_id: cid, trainer_id: body.trainer_id || null, created_at: ts, completed_at: null }; S.assessments.push(a); }
+        a.data = body.data || {}; a.status = status; a.updated_at = ts;
+        if (status === 'complete' && !a.completed_at) a.completed_at = ts;
+        save();
+        return ok({ ok: true, id: a.id, status });
+      }
+      if (seg[0] === 'client' && seg[2] === 'pending' && method === 'GET') {
+        const cid = N(1);
+        return ok(S.sessions.filter(s => s.client_id === cid && s.status === 'pending').map(s => Object.assign({}, s, { trainer_name: user(s.trainer_id).name })).sort((a, b) => a.actual_end < b.actual_end ? 1 : -1));
+      }
+
+      // sessions
+      if (method === 'POST' && path === '/sessions/book') {
+        const start = new Date(body.scheduled_start); const end = new Date(start.getTime() + (body.duration_min || 60) * 60000);
+        const conflict = S.sessions.filter(s => s.trainer_id === body.trainer_id && (s.status === 'scheduled' || s.status === 'in_progress')).find(s => start < new Date(s.scheduled_end) && end > new Date(s.scheduled_start));
+        if (conflict) return err(409, 'Scheduling conflict with an existing session at that time.');
+        const code = `PT-${start.getFullYear()}${String(start.getMonth() + 1).padStart(2, '0')}${String(start.getDate()).padStart(2, '0')}-${Math.floor(Math.random() * 90000 + 10000)}`;
+        const sid = ++S.seq.session;
+        S.sessions.push({ id: sid, code, trainer_id: body.trainer_id, client_id: body.client_id, gym_id: 1, session_type: body.session_type || 'Personal Training', scheduled_start: L(start), scheduled_end: L(end), duration_min: body.duration_min || 60, actual_start: null, actual_end: null, status: 'scheduled', trainer_notes: null, client_condition: null, confirmed_at: null, confirm_method: null, dispute_reason: null, dispute_detail: null, inside_gym: 1, created_at: nowISO() });
+        auditAdd(sid, body.trainer_id, 'Session booked', `${body.session_type || 'Personal Training'} at ${start.toLocaleString()}`); save();
+        return ok({ id: sid, code });
+      }
+      if (method === 'POST' && seg[0] === 'sessions' && seg[2] === 'start') {
+        const s = sess(N(1)); if (!s) return err(404, 'not found'); if (s.status !== 'scheduled') return err(409, 'Session already started or completed.');
+        s.actual_start = nowISO(); s.status = 'in_progress'; auditAdd(s.id, s.trainer_id, 'Trainer started session', s.code); save();
+        return ok({ ok: true, actual_start: s.actual_start });
+      }
+      if (method === 'POST' && seg[0] === 'sessions' && seg[2] === 'end') {
+        const s = sess(N(1)); if (!s) return err(404, 'not found'); if (s.status !== 'in_progress') return err(409, 'Session is not in progress.');
+        const ts = nowISO(); const dur = Math.max(1, Math.round((new Date(ts) - new Date(s.actual_start)) / 60000));
+        s.actual_end = ts; s.duration_min = dur; s.status = 'pending'; s.trainer_notes = body.notes || ''; s.client_condition = body.condition || '';
+        auditAdd(s.id, s.trainer_id, 'Trainer submitted session', s.code + ' — awaiting client confirmation'); save();
+        return ok({ ok: true, actual_end: ts, duration_min: dur });
+      }
+      if (method === 'POST' && seg[0] === 'sessions' && seg[2] === 'confirm') {
+        const s = sess(N(1)); if (!s) return err(404, 'not found'); if (s.status !== 'pending') return err(409, 'Session is not awaiting confirmation.');
+        s.status = 'valid'; s.confirmed_at = nowISO(); s.confirm_method = body.method || 'Client QR';
+        const cp = S.client_packages.find(x => x.client_id === s.client_id && x.active); if (cp) cp.sessions_used += 1;
+        auditAdd(s.id, s.client_id, 'Client confirmed session', s.code); save();
+        return ok({ ok: true, used: cp ? cp.sessions_used : null, total: cp ? cp.sessions_total : null });
+      }
+      if (method === 'POST' && seg[0] === 'sessions' && seg[2] === 'dispute') {
+        const s = sess(N(1)); if (!s) return err(404, 'not found');
+        s.status = 'disputed'; s.dispute_reason = body.reason || 'Other'; s.dispute_detail = body.detail || '';
+        auditAdd(s.id, s.client_id, 'Client reported issue', body.reason || 'Other'); save();
+        return ok({ ok: true });
+      }
+      if (method === 'GET' && seg[0] === 'sessions' && seg.length === 2) {
+        const d = sessionDetail(N(1)); return d ? ok(d) : err(404, 'not found');
+      }
+
+      // fm
+      if (method === 'GET' && path === '/fm/dashboard') {
+        const today = '2026-09-11';
+        const rows = S.sessions.filter(s => dayOf(s) === today);
+        const c = { scheduled: 0, in_progress: 0, valid: 0, pending: 0, disputed: 0, cancelled: 0 };
+        rows.forEach(r => c[r.status]++);
+        const live = S.sessions.filter(s => s.status === 'in_progress').sort((a, b) => a.actual_start < b.actual_start ? -1 : 1).map(s => ({ id: s.id, actual_start: s.actual_start, trainer: user(s.trainer_id).name, client: user(s.client_id).name }));
+        return ok({ scheduled: c.scheduled + c.in_progress + c.valid + c.pending + c.disputed, completed: c.valid + c.pending, pending: c.pending + c.scheduled, disputed: c.disputed, live });
+      }
+      if (method === 'GET' && path === '/fm/floor') {
+        const trainers = S.users.filter(u => u.role === 'trainer').sort((a, b) => a.name < b.name ? -1 : 1).map(t => {
+          const live = S.sessions.filter(s => s.trainer_id === t.id && s.status === 'in_progress').sort((a, b) => a.actual_start < b.actual_start ? -1 : 1)[0];
+          return { id: t.id, name: t.name, status: t.status, live: live ? Object.assign({}, live, { client_name: user(live.client_id).name }) : null, floor: live ? 'training' : t.status };
+        });
+        const tally = { training: 0, available: 0, break: 0, off: 0 };
+        trainers.forEach(t => tally[t.floor] = (tally[t.floor] || 0) + 1);
+        return ok({ trainers, tally, total: trainers.length });
+      }
+      if (method === 'GET' && path === '/fm/trainers') {
+        return ok(S.users.filter(u => u.role === 'trainer').sort((a, b) => a.name < b.name ? -1 : 1).map(t => {
+          const clients = S.client_packages.filter(cp => cp.trainer_id === t.id && cp.active).length;
+          const inc = computeIncentive(t.id, '2026-09');
+          const total = S.sessions.filter(s => s.trainer_id === t.id && monthOf(s) === '2026-09').length;
+          return { id: t.id, name: t.name, status: t.status, clients, sessions: total, valid: inc.valid, incentive: inc.estimate, confirmRate: inc.confirmRate };
+        }));
+      }
+      if (method === 'GET' && seg[0] === 'fm' && seg[1] === 'trainer') {
+        const tid = N(2); const t = user(tid); if (!t) return err(404, 'not found');
+        const inc = computeIncentive(tid, '2026-09');
+        const clients = S.client_packages.filter(cp => cp.trainer_id === tid && cp.active).map(cp => ({ name: user(cp.client_id).name, sessions_used: cp.sessions_used, sessions_total: cp.sessions_total })).sort((a, b) => a.name < b.name ? -1 : 1);
+        const scheduled = S.sessions.filter(s => s.trainer_id === tid && monthOf(s) === '2026-09').length;
+        return ok({ trainer: pubUser(t), clients, inc, scheduled });
+      }
+      if (method === 'GET' && path === '/fm/sessions') {
+        let rows = S.sessions.slice();
+        if (Q.get('status')) rows = rows.filter(s => s.status === Q.get('status'));
+        if (Q.get('trainer')) rows = rows.filter(s => s.trainer_id === +Q.get('trainer'));
+        if (Q.get('date')) rows = rows.filter(s => dayOf(s) === Q.get('date'));
+        rows = rows.map(s => Object.assign({}, s, { trainer_name: user(s.trainer_id).name, client_name: user(s.client_id).name })).sort((a, b) => (a.actual_start || a.scheduled_start) < (b.actual_start || b.scheduled_start) ? 1 : -1).slice(0, 200);
+        return ok(rows);
+      }
+      if (method === 'GET' && path === '/fm/packages') return ok(S.packages.slice().sort((a, b) => a.sessions - b.sessions));
+      if (method === 'POST' && path === '/fm/packages') {
+        if (body.id) { const p = S.packages.find(x => x.id === body.id); if (p) Object.assign(p, { name: body.name, price: body.price, sessions: body.sessions, validity_days: body.validity_days }); }
+        else { const id = Math.max(0, ...S.packages.map(p => p.id)) + 1; S.packages.push({ id, name: body.name, price: body.price, sessions: body.sessions, validity_days: body.validity_days }); }
+        save(); return ok({ ok: true });
+      }
+      if (method === 'GET' && path === '/fm/leakage') {
+        return ok({ unconfirmed: S.sessions.filter(s => s.status === 'pending').length, disputed: S.sessions.filter(s => s.status === 'disputed').length, suspicious: leakageFlags().length, flags: leakageFlags() });
+      }
+      if (method === 'GET' && path === '/fm/incentives') {
+        const rows = S.users.filter(u => u.role === 'trainer').sort((a, b) => a.name < b.name ? -1 : 1).map(t => { const i = computeIncentive(t.id, '2026-09'); return { id: t.id, name: t.name, valid: i.valid, rate: i.rate, incentive: i.estimate }; });
+        return ok({ rows, total: rows.reduce((s, r) => s + r.incentive, 0), locked: S.settings.locked_months.includes('2026-09') });
+      }
+      if (method === 'POST' && path === '/fm/incentives/lock') {
+        if (!S.settings.locked_months.includes('2026-09')) S.settings.locked_months.push('2026-09'); save();
+        return ok({ ok: true, locked: S.settings.locked_months });
+      }
+      if (method === 'GET' && path === '/fm/rules') return ok(S.settings.incentive_rules);
+      if (method === 'POST' && path === '/fm/rules') { S.settings.incentive_rules = body; save(); return ok({ ok: true }); }
+      if (method === 'GET' && path === '/fm/audit') {
+        return ok(S.audit.slice().sort((a, b) => a.ts < b.ts ? 1 : -1).slice(0, 100).map(a => Object.assign({}, a, { code: (sess(a.session_id) || {}).code })));
+      }
+      if (method === 'GET' && path === '/fm/notifications') {
+        const disputed = S.sessions.filter(s => s.status === 'disputed').length;
+        const pending = S.sessions.filter(s => s.status === 'pending').length;
+        const expiring = S.client_packages.filter(cp => cp.active && cp.expiry_date <= '2026-09-18' && cp.expiry_date >= '2026-09-11').length;
+        const items = [];
+        if (disputed) items.push({ level: 'red', text: `${disputed} disputed session${disputed > 1 ? 's' : ''}` });
+        if (pending) items.push({ level: 'yellow', text: `${pending} sessions awaiting confirmation` });
+        if (expiring) items.push({ level: 'yellow', text: `${expiring} package${expiring > 1 ? 's' : ''} expiring this week` });
+        items.push({ level: 'green', text: 'September incentive ready for approval' });
+        return ok(items);
+      }
+
+      return err(404, 'Not found: ' + method + ' ' + path);
+    } catch (e) { return err(500, e.message); }
+  }
+
+  load();
+  const api = { handle, reset, _state: () => S };
+  if (typeof window !== 'undefined') window.PTDB = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})();
+
+</script>
+<script>
+'use strict';
+// ============================ PT CONTROL — client app ============================
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+let USER = null;
+try { USER = JSON.parse(localStorage.getItem('ptUser') || 'null'); } catch (e) {}
+let timerHandle = null;
+
+// ---- api ----
+// When the in-browser backend (staticdb.js) is loaded — i.e. the offline single-file build —
+// route through it instead of the network. Served by the Node server, window.PTDB is absent.
+async function api(method, path, body) {
+  if (window.PTDB) {
+    const res = window.PTDB.handle(method, path, body);
+    if (res.status >= 400) throw new Error((res.body && res.body.error) || 'Request failed');
+    return res.body;
+  }
+  const r = await fetch('/api' + path, {
+    method, headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ---- format ----
+const pad = (n) => String(n).padStart(2, '0');
+function tISO(iso) { if (!iso) return '—'; const d = new Date(iso); let h = d.getHours(), m = d.getMinutes(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; }
+function tISOsec(iso) { if (!iso) return '—'; const d = new Date(iso); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${ap}`; }
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dISO(iso) { if (!iso) return '—'; const d = new Date(iso); return `${pad(d.getDate())} ${MON[d.getMonth()]}`; }
+function dDate(s) { if (!s) return '—'; const p = String(s).slice(0, 10).split('-'); return p.length === 3 ? `${p[2]} ${MON[+p[1] - 1]} ${p[0]}` : s; }
+function dLong(iso) { const d = new Date(iso); const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; return `${days[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}`; }
+const rup = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const initials = (name) => name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const statusLabel = { valid: 'Valid', pending: 'Pending', disputed: 'Disputed', cancelled: 'Cancelled', scheduled: 'Scheduled', in_progress: 'Live' };
+const pill = (s) => `<span class="pill ${s}">${statusLabel[s] || s}</span>`;
+
+// ---- toast ----
+function toast(msg, kind = '') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+
+// ---- nav ----
+function go(hash) { location.hash = hash; }
+function setUser(u) { USER = u; localStorage.setItem('ptUser', JSON.stringify(u)); }
+function logout() { localStorage.removeItem('ptUser'); USER = null; location.hash = ''; render(); }
+
+const App = { go, logout, api, toast };
+window.App = App;
+
+// ============================ LOGIN ============================
+async function renderLogin() {
+  stopTimer();
+  app.innerHTML = `
+  <div class="login-wrap"><div class="login-card">
+    <div class="login-badge">SS</div>
+    <div class="brand-logo">SS <span>ROYAL</span></div>
+    <div class="brand-sub">Personal Training Studio</div>
+    <div class="powered">Powered by <b>PT Control</b></div>
+    <div class="login-err" id="loginErr"></div>
+    <input class="field" id="idf" placeholder="Mobile / Email" autocomplete="username">
+    <input class="field" id="pwd" type="password" placeholder="Password" value="1234" autocomplete="current-password">
+    <label class="remember"><input type="checkbox" checked> Remember me</label>
+    <button class="btn btn-lg" id="loginBtn">LOGIN</button>
+    <a class="forgot">Forgot Password?</a>
+    <div class="demo-hint">
+      <b>Local demo</b> · password is <b>1234</b> for everyone.<br>Tap a role to sign in:
+      <div class="chip-row">
+        <button class="chip" data-id="aman@ptcontrol.app">Aman · Trainer</button>
+        <button class="chip" data-id="guri@ptcontrol.app">Guri · Fitness Manager</button>
+        <button class="chip" data-id="rahul@client.app">Rahul · Client</button>
+      </div>
+    </div>
+  </div></div>`;
+  const doLogin = async (identifier) => {
+    const idf = identifier || $('idf').value;
+    try {
+      const u = await api('POST', '/login', { identifier: idf, password: $('pwd').value });
+      setUser(u);
+      location.hash = u.role === 'fm' ? '#/fm/dashboard' : u.role === 'client' ? '#/portal' : '#/home';
+      render();
+    } catch (e) { $('loginErr').textContent = e.message; }
+  };
+  $('loginBtn').onclick = () => doLogin();
+  $('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => doLogin(c.dataset.id));
+}
+
+// ============================ SHELLS ============================
+function topbar(right) {
+  return `<div class="topbar">
+    <div class="brand"><span class="club-dot">SS</span>SS <span>Royal</span><small>PT Control</small></div>
+    <div class="top-right">${right || ''}</div>
+  </div>`;
+}
+function trainerBell() {
+  return `<button class="icon-btn" onclick="App.go('#/sessions')">🔔</button>
+    <button class="icon-btn" onclick="if(confirm('Log out?'))App.logout()">👤</button>`;
+}
+function mobileNav(active) {
+  const items = [['#/home', '🏠', 'Home'], ['#/clients', '👥', 'Clients'], ['#/sessions', '📅', 'Sessions'], ['#/incentive', '💰', 'Incentive']];
+  return `<div class="bottom-nav">${items.map(([h, i, l]) =>
+    `<a href="${h}" class="${active === h ? 'active' : ''}"><span class="ic">${i}</span>${l}</a>`).join('')}</div>`;
+}
+function mobileShell(active, content) {
+  return topbar(trainerBell()) + `<div class="mobile-shell"><div class="page">${content}</div></div>` + mobileNav(active);
+}
+function fmShell(active, content) {
+  const nav = [
+    ['#/fm/dashboard', '▦', 'Dashboard'], ['#/fm/floor', '◉', 'Live Floor'], ['#/fm/trainers', '👥', 'Trainers'],
+    ['#/fm/clients', '🧍', 'Clients'], ['#/fm/sessions', '📅', 'Sessions'], ['#/fm/packages', '📦', 'Packages'],
+    ['#/fm/incentives', '💰', 'Incentives'], ['#/fm/leakage', '🛡', 'Leakage'], ['#/fm/rules', '⚙', 'Incentive Rules'],
+    ['#/fm/audit', '🧾', 'Audit Log'], ['#/fm/notifications', '🔔', 'Notifications'],
+  ];
+  const right = `<span class="who">FM: <b>Guri</b></span>
+    <button class="icon-btn" onclick="App.go('#/fm/notifications')">🔔</button>
+    <button class="icon-btn" onclick="if(confirm('Log out?'))App.logout()">👤</button>`;
+  return topbar(right) + `<div class="fm-shell">
+    <div class="sidebar">${nav.map(([h, i, l]) => `<a href="${h}" class="${active === h ? 'active' : ''}"><span class="ic">${i}</span><span class="lbl">${l}</span></a>`).join('')}</div>
+    <div class="fm-main">${content}</div>
+  </div>`;
+}
+const loading = (shell, active) => shell === 'fm' ? fmShell(active, '<div class="muted">Loading…</div>') : mobileShell(active, '<div class="muted">Loading…</div>');
+function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
+
+// ============================ TRAINER: HOME ============================
+async function renderHome() {
+  app.innerHTML = loading('m', '#/home');
+  const d = await api('GET', `/trainer/${USER.id}/home`);
+  const hour = 11; const greet = 'Good morning';
+  const next = d.next;
+  const schedule = d.today.map(s => {
+    const map = { valid: '✓ Completed', pending: '⏳ Awaiting', scheduled: '→ Upcoming', in_progress: '● LIVE', disputed: '⚠ Disputed', cancelled: '✕ Cancelled' };
+    return `<div class="list-item"><div class="time-col">${tISO(s.scheduled_start)}</div>
+      <div style="flex:1"><b>${esc(s.client_name)}</b></div>
+      <div class="muted" style="font-size:13px">${map[s.status] || s.status}</div></div>`;
+  }).join('');
+  const nextCard = next ? `
+    <div class="section-label">Next Session</div>
+    <div class="card">
+      <div class="between"><div><b style="font-size:17px">${esc(next.client_name)}</b>
+        <div class="muted" style="margin-top:2px">${tISO(next.scheduled_start)} – ${tISO(next.scheduled_end)}</div></div>
+        <div class="avatar">${initials(next.client_name)}</div></div>
+      <div class="mt muted">💪 ${esc(next.session_type)}</div>
+      <button class="btn btn-green mt" onclick="App.go('#/start/${next.id}')">START SESSION</button>
+    </div>` : `<div class="card muted">No upcoming session. 🎉</div>`;
+  app.innerHTML = mobileShell('#/home', `
+    <div class="greeting">${greet}, ${USER.name.split(' ')[0]} 👋</div>
+    <div class="sub" style="margin-top:4px">${dLong('2026-09-11T09:00:00')}</div>
+    <div class="section-label">Today</div>
+    <div class="stat-3">
+      <div><div class="num">${d.count}</div><div class="lbl">Sessions</div></div>
+      <div><div class="num" style="color:var(--green)">${d.completed}</div><div class="lbl">Completed</div></div>
+      <div><div class="num" style="color:var(--amber)">${d.pending}</div><div class="lbl">Pending</div></div>
+    </div>
+    ${nextCard}
+    <div class="section-label">Today's Schedule</div>
+    <div class="card">${schedule || '<span class="muted">Nothing scheduled.</span>'}</div>
+  `);
+}
+
+// ============================ TRAINER: CLIENTS ============================
+async function renderClients() {
+  app.innerHTML = loading('m', '#/clients');
+  const rows = await api('GET', `/trainer/${USER.id}/clients`);
+  const card = (c) => {
+    const pct = Math.round((c.sessions_used / c.sessions_total) * 100);
+    return `<div class="card tap" onclick="App.go('#/client/${c.id}')">
+      <div class="between"><b style="font-size:16px">${esc(c.name)}</b><div class="avatar">${initials(c.name)}</div></div>
+      <div class="muted" style="margin-top:6px">PT: ${c.sessions_used} / ${c.sessions_total} sessions</div>
+      <div class="progress ${pct >= 75 ? 'green' : ''}"><i style="width:${pct}%"></i></div>
+      <div class="between"><span class="faint" style="font-size:12px">${pct}%</span>
+      <span class="muted" style="font-size:13px">Next: ${c.next ? dISO(c.next) + ' ' + tISO(c.next) : '—'}</span></div>
+      ${assessBadge(c.assessment)}
+    </div>`;
+  };
+  app.innerHTML = mobileShell('#/clients', `
+    <div class="between"><div class="h1">My Clients</div><button class="btn" style="width:auto;padding:9px 15px" onclick="App.go('#/add-client')">+ Add Client</button></div>
+    <input class="field mt" id="csearch" placeholder="🔍  Search client...">
+    <div id="clist" style="margin-top:8px">${rows.map(card).join('')}</div>
+  `);
+  $('csearch').oninput = (e) => {
+    const t = e.target.value.toLowerCase();
+    $('clist').innerHTML = rows.filter(c => c.name.toLowerCase().includes(t)).map(card).join('') || '<div class="muted">No matches.</div>';
+  };
+}
+
+// ============================ TRAINER/FM: CLIENT PROFILE ============================
+async function renderClient(id) {
+  app.innerHTML = loading('m', '#/clients');
+  const d = await api('GET', `/client/${id}`);
+  const cp = d.package; const rem = cp ? cp.sessions_total - cp.sessions_used : 0;
+  const pct = cp ? Math.round((cp.sessions_used / cp.sessions_total) * 100) : 0;
+  const hist = d.history.slice(0, 6).map(h => {
+    const ic = { valid: 'Completed ✓', pending: 'Awaiting ⏳', disputed: 'Disputed ⚠', cancelled: 'Cancelled', scheduled: 'Upcoming', in_progress: 'Live ●' };
+    return `<div class="kv"><span class="k">${dISO(h.actual_start || h.scheduled_start)}</span><span>${ic[h.status] || h.status}</span></div>`;
+  }).join('');
+  const nextSched = d.history.find(h => h.status === 'scheduled');
+  app.innerHTML = mobileShell('#/clients', `
+    <a class="back-link" onclick="history.back()">← Back</a>
+    <div class="h1">${esc(d.client.name)}</div>
+    ${cp ? `
+    <div class="card mt">
+      <div class="muted" style="font-size:13px">Active PT Package</div>
+      <div style="font-size:18px;font-weight:700;margin:4px 0">${cp.sessions_used} / ${cp.sessions_total} Sessions Used</div>
+      <div class="progress ${pct >= 75 ? 'green' : ''}"><i style="width:${pct}%"></i></div>
+      <div class="between"><span class="hl" style="font-weight:700">${rem} Sessions Remaining</span><span class="faint">${pct}%</span></div>
+      <div class="divider"></div>
+      <div class="kv"><span class="k">Package</span><span>${esc(cp.pkg_name)}</span></div>
+      <div class="kv"><span class="k">Start</span><span>${dDate(cp.start_date)}</span></div>
+      <div class="kv"><span class="k">Expiry</span><span>${dDate(cp.expiry_date)}</span></div>
+    </div>` : '<div class="card muted mt">No active package.</div>'}
+    <div class="section-label">Pre-Training Assessment</div>
+    <div class="card">
+      ${(() => {
+        const a = d.assessment;
+        if (a && a.status === 'complete') return `<div class="between"><span class="pill valid">Complete</span><span class="muted" style="font-size:12px">${a.completed_at ? dISO(a.completed_at) : ''}</span></div>
+          <button class="btn btn-ghost mt" onclick="App.go('#/assessment/${d.client.id}')">View / edit assessment</button>`;
+        if (a && a.status === 'draft') return `<div class="between"><span class="pill pending">In progress</span></div>
+          <div class="sub mt">Assessment started but not completed.</div>
+          <button class="btn mt" onclick="App.go('#/assessment/${d.client.id}')">Continue assessment →</button>`;
+        return `<div class="sub">No assessment yet. It's the first step of onboarding.</div>
+          <button class="btn mt" onclick="App.go('#/assessment/${d.client.id}')">Start assessment →</button>`;
+      })()}
+    </div>
+    <div class="section-label">Quick Actions</div>
+    <button class="btn mb" onclick="App.go('#/book?client=${d.client.id}')">+ BOOK SESSION</button>
+    ${nextSched ? `<button class="btn btn-green mb" onclick="App.go('#/start/${nextSched.id}')">START SESSION</button>` : ''}
+    <button class="btn btn-ghost" onclick="App.toast('Program view is a placeholder in this demo')">VIEW PROGRAM</button>
+    <div class="section-label">Client Information</div>
+    <div class="card">
+      <div class="kv"><span class="k">Age</span><span>${d.client.age || '—'}</span></div>
+      <div class="kv"><span class="k">Goal</span><span>${esc(d.client.goal || '—')}</span></div>
+      <div class="kv"><span class="k">Membership</span><span>${esc(d.client.membership || '—')}</span></div>
+    </div>
+    <div class="section-label">Session History</div>
+    <div class="card">${hist || '<span class="muted">No sessions yet.</span>'}</div>
+  `);
+}
+
+// ============================ TRAINER: BOOK ============================
+async function renderBook(query) {
+  app.innerHTML = loading('m', '#/clients');
+  const clients = await api('GET', `/trainer/${USER.id}/clients`);
+  const preClient = new URLSearchParams(query).get('client');
+  let dur = 60, type = 'Personal Training';
+  app.innerHTML = mobileShell('#/sessions', `
+    <a class="back-link" onclick="history.back()">← Back</a>
+    <div class="h1">Book Session</div>
+    <label class="form-label">Client</label>
+    <select class="field" id="bkClient">${clients.map(c => `<option value="${c.id}" ${String(c.id) === preClient ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <label class="form-label">Date</label>
+    <input class="field" id="bkDate" type="date" value="2026-09-12">
+    <label class="form-label">Time</label>
+    <input class="field" id="bkTime" type="time" value="10:00">
+    <label class="form-label">Duration</label>
+    <div class="radio-row" id="durRow">
+      ${[30, 60, 90].map(x => `<div class="radio-opt ${x === 60 ? 'sel' : ''}" data-dur="${x}">${x} min</div>`).join('')}
+    </div>
+    <label class="form-label">Session Type</label>
+    <div class="radio-row" id="typeRow">
+      ${['Personal Training', 'Assessment', 'Follow-up'].map((x, i) => `<div class="radio-opt ${i === 0 ? 'sel' : ''}" data-type="${x}">${x}</div>`).join('')}
+    </div>
+    <button class="btn mt" id="bkBtn">BOOK SESSION</button>
+    <div class="sub center mt">The system checks for conflicts before booking.</div>
+  `);
+  document.querySelectorAll('#durRow .radio-opt').forEach(o => o.onclick = () => { document.querySelectorAll('#durRow .radio-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); dur = +o.dataset.dur; });
+  document.querySelectorAll('#typeRow .radio-opt').forEach(o => o.onclick = () => { document.querySelectorAll('#typeRow .radio-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); type = o.dataset.type; });
+  $('bkBtn').onclick = async () => {
+    try {
+      const scheduled_start = `${$('bkDate').value}T${$('bkTime').value}:00`;
+      const r = await api('POST', '/sessions/book', { trainer_id: USER.id, client_id: +$('bkClient').value, scheduled_start, duration_min: dur, session_type: type });
+      toast('Session booked ✓', 'ok'); go('#/sessions');
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+// ============================ TRAINER: START (pre-checks) ============================
+async function renderStart(id) {
+  app.innerHTML = loading('m', '#/home');
+  const s = await api('GET', `/sessions/${id}`);
+  app.innerHTML = mobileShell('#/home', `
+    <a class="back-link" onclick="history.back()">← Back</a>
+    <div class="h1">Start PT Session</div>
+    <div class="card mt">
+      <b style="font-size:17px">${esc(s.client_name)}</b>
+      <div class="muted mt">${dLong(s.scheduled_start)}</div>
+      <div class="muted">Scheduled: ${tISO(s.scheduled_start)} – ${tISO(s.scheduled_end)}</div>
+      <div class="divider"></div>
+      <div class="faint" style="font-size:11px;letter-spacing:1px;font-weight:700">BEFORE STARTING</div>
+      <div class="checklist">
+        <div><span class="ok">✓</span> Trainer verified</div>
+        <div><span class="ok">✓</span> Client assigned</div>
+        <div><span class="ok">✓</span> Package active</div>
+        <div><span class="ok">✓</span> Session available</div>
+      </div>
+      <div class="loc-box">
+        <div class="muted" style="font-size:12px">Location</div>
+        <div style="font-weight:700;margin:2px 0">${esc(s.gym_name)} · ${esc(s.gym_location)}</div>
+        <div class="loc-ok">● You are inside the gym</div>
+      </div>
+      <button class="btn btn-green btn-lg" id="startBtn">START SESSION</button>
+      <div class="sub center mt">The system records the exact start time — it can't be back-dated.</div>
+    </div>
+  `);
+  $('startBtn').onclick = async () => {
+    try { const r = await api('POST', `/sessions/${id}/start`); toast('Started at ' + tISOsec(r.actual_start), 'ok'); go('#/active/' + id); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+// ============================ TRAINER: ACTIVE ============================
+async function renderActive(id) {
+  app.innerHTML = loading('m', '#/home');
+  const s = await api('GET', `/sessions/${id}`);
+  if (s.status !== 'in_progress') { go('#/end/' + id); return; }
+  const exercises = ['Squat', 'Bench Press', 'Lat Pulldown', 'Shoulder Press'];
+  app.innerHTML = mobileShell('#/home', `
+    <div class="h1 center">Session in Progress</div>
+    <div class="center muted">${esc(s.client_name)}</div>
+    <div class="timer" id="tmr">00:00:00</div>
+    <div class="center muted">Started ${tISO(s.actual_start)}</div>
+    <div class="section-label">Session</div>
+    <div class="card">
+      <b>Strength Training</b>
+      <div class="checklist" id="exs">
+        ${exercises.map((e, i) => `<div data-ex="${i}" style="cursor:pointer"><span class="${i < 3 ? 'ok' : 'faint'}">${i < 3 ? '✓' : '○'}</span> ${e}</div>`).join('')}
+      </div>
+    </div>
+    <div class="section-label">Session Notes</div>
+    <textarea class="field" id="notes" placeholder="Add notes..."></textarea>
+    <button class="btn btn-red btn-lg mt" onclick="App.go('#/end/${id}')">END SESSION</button>
+  `);
+  document.querySelectorAll('#exs div').forEach(d => d.onclick = () => {
+    const sp = d.querySelector('span'); const on = sp.textContent === '✓';
+    sp.textContent = on ? '○' : '✓'; sp.className = on ? 'faint' : 'ok';
+  });
+  const start = new Date(s.actual_start).getTime();
+  const tick = () => { const el = $('tmr'); if (!el) return stopTimer(); const sec = Math.floor((Date.now() - start) / 1000); el.textContent = `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}:${pad(sec % 60)}`; };
+  stopTimer(); tick(); timerHandle = setInterval(tick, 1000);
+}
+
+// ============================ TRAINER: END ============================
+async function renderEnd(id) {
+  stopTimer();
+  app.innerHTML = loading('m', '#/home');
+  const s = await api('GET', `/sessions/${id}`);
+  const dur = s.actual_start ? Math.max(1, Math.round((Date.now() - new Date(s.actual_start)) / 60000)) : s.duration_min;
+  let cond = 'Good';
+  app.innerHTML = mobileShell('#/home', `
+    <div class="h1">End Session</div>
+    <div class="muted">${esc(s.client_name)}</div>
+    <div class="card mt center">
+      <div class="muted">Session Duration</div>
+      <div class="big-num">${dur} min</div>
+      <div class="between mt"><span class="muted">Start</span><span>${tISO(s.actual_start)}</span></div>
+      <div class="between"><span class="muted">End</span><span>${tISO(new Date().toISOString())}</span></div>
+    </div>
+    <label class="form-label">Trainer Notes</label>
+    <textarea class="field" id="tnotes" placeholder="Enter session notes"></textarea>
+    <label class="form-label">Client condition</label>
+    <div class="radio-row" id="condRow">
+      ${['Excellent', 'Good', 'Average', 'Poor'].map(c => `<div class="radio-opt ${c === 'Good' ? 'sel' : ''}" data-c="${c}">${c}</div>`).join('')}
+    </div>
+    <button class="btn btn-lg mt" id="submitBtn">SUBMIT SESSION</button>
+    <div class="sub center mt">This becomes <b>Pending Client Confirmation</b> — not yet payable.</div>
+  `);
+  document.querySelectorAll('#condRow .radio-opt').forEach(o => o.onclick = () => { document.querySelectorAll('#condRow .radio-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); cond = o.dataset.c; });
+  $('submitBtn').onclick = async () => {
+    try { await api('POST', `/sessions/${id}/end`, { notes: $('tnotes').value, condition: cond }); go('#/confirm/' + id); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+// ============================ CLIENT CONFIRMATION (QR) ============================
+async function renderConfirm(id) {
+  stopTimer();
+  const s = await api('GET', `/sessions/${id}`);
+  if (s.status === 'valid') { app.innerHTML = confirmedScreen(s); return; }
+  if (s.status === 'disputed') { app.innerHTML = `<div class="confirm-screen"><div class="card"><div class="h1" style="color:var(--red)">⚠ Session Disputed</div><p class="muted mt">This session was reported and is now under FM review.</p><button class="btn btn-ghost mt" onclick="App.go('#/home')">Back</button></div></div>`; return; }
+  app.innerHTML = `
+  <div class="confirm-screen">
+    <div class="center faint" style="font-size:11px;letter-spacing:1px;font-weight:700">PT SESSION CONFIRMATION</div>
+    <div class="qr"></div>
+    <div class="card">
+      <div class="kv"><span class="k">Client</span><span>${esc(s.client_name)}</span></div>
+      <div class="kv"><span class="k">Trainer</span><span>${esc(s.trainer_name)}</span></div>
+      <div class="kv"><span class="k">Date</span><span>${dLong(s.actual_start || s.scheduled_start)}</span></div>
+      <div class="kv"><span class="k">Time</span><span>${tISO(s.actual_start)} – ${tISO(s.actual_end)}</span></div>
+    </div>
+    <p class="center muted mt">Did you complete this personal training session?</p>
+    <button class="btn btn-green btn-lg mt" id="yesBtn">YES, CONFIRM</button>
+    <button class="btn btn-danger-ghost mt" id="noBtn">NO / REPORT ISSUE</button>
+    <div class="sub center mt">Scanned by the client on their own device via QR / link.</div>
+  </div>`;
+  $('yesBtn').onclick = async () => {
+    try { const r = await api('POST', `/sessions/${id}/confirm`, { method: 'Client QR' }); const s2 = await api('GET', `/sessions/${id}`); app.innerHTML = confirmedScreen(s2, r); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  $('noBtn').onclick = () => renderDispute(id, s);
+}
+function confirmedScreen(s, r) {
+  return `<div class="confirm-screen center">
+    <div style="font-size:56px">✓</div>
+    <div class="h1">Session Confirmed</div>
+    <p class="muted mt">Thank you, ${esc(s.client_name.split(' ')[0])}.</p>
+    <p class="mt">Session <b>${esc(s.code)}</b> has been recorded.</p>
+    ${r && r.used ? `<p class="hl mt" style="font-weight:700">${r.used} / ${r.total} sessions used · ${r.total - r.used} remaining</p>` : ''}
+    <button class="btn btn-ghost mt" onclick="App.go('${USER && USER.role === 'client' ? '#/portal' : '#/home'}')">Done</button>
+  </div>`;
+}
+function renderDispute(id, s) {
+  let reason = 'I did not have this session';
+  app.innerHTML = `<div class="confirm-screen">
+    <div class="h1">Report Session Issue</div>
+    <p class="muted mt">Why are you reporting this?</p>
+    <div id="rlist" style="margin-top:10px">
+      ${['I did not have this session', 'Session was cancelled', 'Wrong trainer', 'Wrong time', 'Other'].map((x, i) =>
+        `<div class="radio-opt ${i === 0 ? 'sel' : ''}" data-r="${x}" style="text-align:left;margin-bottom:8px">${x}</div>`).join('')}
+    </div>
+    <label class="form-label">Additional information</label>
+    <textarea class="field" id="rdet"></textarea>
+    <button class="btn btn-red mt" id="subReport">SUBMIT REPORT</button>
+  </div>`;
+  document.querySelectorAll('#rlist .radio-opt').forEach(o => o.onclick = () => { document.querySelectorAll('#rlist .radio-opt').forEach(x => x.classList.remove('sel')); o.classList.add('sel'); reason = o.dataset.r; });
+  $('subReport').onclick = async () => {
+    try { await api('POST', `/sessions/${id}/dispute`, { reason, detail: $('rdet').value }); app.innerHTML = `<div class="confirm-screen center"><div style="font-size:48px">🔴</div><div class="h1">Report Submitted</div><p class="muted mt">The Fitness Manager has been alerted. This session is now <b>Disputed</b> and won't count toward incentive until reviewed.</p><button class="btn btn-ghost mt" onclick="App.go('${USER && USER.role === 'client' ? '#/portal' : '#/home'}')">Done</button></div>`; }
+    catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+// ============================ TRAINER: SESSION HISTORY ============================
+async function renderTrainerSessions() {
+  app.innerHTML = loading('m', '#/sessions');
+  const d = await api('GET', `/trainer/${USER.id}/sessions`);
+  const c = d.counts;
+  const rows = d.rows.slice(0, 30).map(s => `<div class="list-item">
+    <div style="flex:1"><b>${esc(s.client_name)}</b><div class="muted" style="font-size:12px">${dISO(s.actual_start || s.scheduled_start)} · ${tISO(s.actual_start || s.scheduled_start)}${s.actual_end ? '–' + tISO(s.actual_end) : ''}</div></div>
+    ${pill(s.status)}</div>`).join('');
+  app.innerHTML = mobileShell('#/sessions', `
+    <div class="between"><div class="h1">Session History</div><button class="btn-ghost btn" style="width:auto;padding:8px 14px" onclick="App.go('#/book')">+ Book</button></div>
+    <div class="sub">September 2026</div>
+    <div class="card mt">
+      <div class="between"><span class="muted">Total</span><b style="font-size:20px">${d.total}</b></div>
+      <div class="divider"></div>
+      <div class="kv"><span class="k">✓ Completed</span><span>${c.valid}</span></div>
+      <div class="kv"><span class="k">⏳ Pending</span><span>${c.pending + c.scheduled + c.in_progress}</span></div>
+      <div class="kv"><span class="k">✕ Cancelled</span><span>${c.cancelled}</span></div>
+      <div class="kv"><span class="k">⚠ Disputed</span><span>${c.disputed}</span></div>
+    </div>
+    <div class="card">${rows}</div>
+  `);
+}
+
+// ============================ TRAINER: INCENTIVE ============================
+async function renderIncentive() {
+  app.innerHTML = loading('m', '#/incentive');
+  const i = await api('GET', `/trainer/${USER.id}/incentive`);
+  app.innerHTML = mobileShell('#/incentive', `
+    <div class="h1">My Incentive</div>
+    <div class="sub">September 2026</div>
+    <div class="card mt center">
+      <div class="muted">Valid Sessions</div>
+      <div class="big-num">${i.valid}</div>
+      <div class="muted">Incentive Rate · <b class="hl">${rup(i.rate)}/session</b></div>
+    </div>
+    <div class="card">
+      <div class="kv"><span class="k">Base Incentive (${i.valid} × ${rup(i.rate)})</span><b>${rup(i.base)}</b></div>
+      <div class="kv"><span class="k">Bonus ${i.bonusHits.length ? '· ' + i.bonusHits[i.bonusHits.length - 1] : ''}</span><b style="color:var(--green)">+${rup(i.bonus)}</b></div>
+      <div class="kv"><span class="k">Penalty (${i.counts.disputed} disputed)</span><b style="color:var(--red)">-${rup(i.penalty)}</b></div>
+      <div class="divider"></div>
+      <div class="between"><span class="muted">Estimated Incentive</span><span class="money" style="font-size:24px;color:var(--green)">${rup(i.estimate)}</span></div>
+    </div>
+    <div class="card">
+      <div class="between"><span class="muted">Confirmation rate</span><b>${i.confirmRate}%</b></div>
+      <div class="progress green"><i style="width:${i.confirmRate}%"></i></div>
+      <div class="sub mt">You can see the calculation but cannot edit it. Disputed sessions are excluded until the FM reviews them.</div>
+    </div>
+  `);
+}
+
+// ============================ CLIENT PORTAL ============================
+async function renderPortal() {
+  app.innerHTML = topbar(`<button class="icon-btn" onclick="if(confirm('Log out?'))App.logout()">👤</button>`) + `<div class="mobile-shell"><div class="page"><div class="muted">Loading…</div></div></div>`;
+  const d = await api('GET', `/client/${USER.id}`);
+  const pending = await api('GET', `/client/${USER.id}/pending`);
+  const cp = d.package; const rem = cp ? cp.sessions_total - cp.sessions_used : 0; const pct = cp ? Math.round(cp.sessions_used / cp.sessions_total * 100) : 0;
+  const next = d.history.find(h => h.status === 'scheduled');
+  const hist = d.history.filter(h => h.status === 'valid').slice(0, 6).map(h => `<div class="kv"><span class="k">✓ ${dISO(h.actual_start)}</span><span class="muted">${esc(h.trainer_name)}</span></div>`).join('');
+  const pendingCards = pending.map(p => `<div class="alert yellow">
+    <b>Confirm your session with ${esc(p.trainer_name)}</b>
+    <div class="muted" style="font-size:13px;margin:3px 0">${dLong(p.actual_start)} · ${tISO(p.actual_start)}–${tISO(p.actual_end)}</div>
+    <button class="btn btn-green" style="margin-top:8px" onclick="App.go('#/confirm/${p.id}')">Review &amp; Confirm</button>
+  </div>`).join('');
+  app.innerHTML = topbar(`<button class="icon-btn" onclick="if(confirm('Log out?'))App.logout()">👤</button>`) + `<div class="mobile-shell"><div class="page">
+    <div class="greeting">Welcome, ${USER.name.split(' ')[0]}</div>
+    ${pending.length ? `<div class="section-label">Awaiting your confirmation</div>${pendingCards}` : ''}
+    <div class="section-label">PT Package</div>
+    <div class="card">
+      <div style="font-size:18px;font-weight:700">${cp.sessions_used} / ${cp.sessions_total} Sessions Used</div>
+      <div class="progress ${pct >= 75 ? 'green' : ''}"><i style="width:${pct}%"></i></div>
+      <div class="hl" style="font-weight:700">${rem} Remaining</div>
+    </div>
+    ${next ? `<div class="section-label">Next Session</div><div class="card"><b>${dISO(next.scheduled_start)} · ${tISO(next.scheduled_start)}</b><div class="muted">Trainer: ${esc(next.trainer_name)}</div></div>` : ''}
+    <div class="section-label">My PT History</div>
+    <div class="card">${hist || '<span class="muted">No sessions yet.</span>'}</div>
+  </div></div>`;
+}
+
+// ============================ FM: DASHBOARD ============================
+async function renderFMDashboard() {
+  app.innerHTML = loading('fm', '#/fm/dashboard');
+  const d = await api('GET', '/fm/dashboard');
+  const live = d.live.map(l => `<div class="list-item">
+    <span class="dot live"></span>
+    <div style="flex:1"><b>${esc(l.trainer)}</b> <span class="muted">→ ${esc(l.client)}</span></div>
+    <span class="muted">${tISO(l.actual_start)}</span>
+    <span class="tag-live">LIVE</span>
+    <button class="btn-ghost btn" style="width:auto;padding:6px 12px" onclick="App.go('#/fm/session/${l.id}')">View</button></div>`).join('');
+  app.innerHTML = fmShell('#/fm/dashboard', `
+    <div class="h1">Fitness Manager Dashboard</div>
+    <div class="sub mb">Today — ${dLong('2026-09-11T09:00:00')}</div>
+    <div class="kpis">
+      <div class="kpi"><div class="num">${d.scheduled}</div><div class="lbl">Scheduled</div></div>
+      <div class="kpi green"><div class="num">${d.completed}</div><div class="lbl">Completed</div></div>
+      <div class="kpi amber"><div class="num">${d.pending}</div><div class="lbl">Pending</div></div>
+      <div class="kpi red"><div class="num">${d.disputed}</div><div class="lbl">Disputed</div></div>
+    </div>
+    <div class="section-label">Live PT Sessions</div>
+    <div class="card">${live || '<span class="muted">No live sessions right now.</span>'}</div>
+  `);
+}
+
+// ============================ FM: LIVE FLOOR ============================
+async function renderFMFloor() {
+  app.innerHTML = loading('fm', '#/fm/floor');
+  const d = await api('GET', '/fm/floor');
+  const cards = d.trainers.map(t => `<div class="card ${t.live ? 'tap' : ''}" ${t.live ? `onclick="App.go('#/fm/session/${t.live.id}')"` : ''}>
+    <div class="between"><b>${esc(t.name)}</b><span class="dot ${t.floor}"></span></div>
+    <div class="muted" style="text-transform:uppercase;font-size:12px;font-weight:700;margin-top:4px">${t.floor}</div>
+    ${t.live ? `<div class="mt">${esc(t.live.client_name)} <span class="tag-live">● started ${tISO(t.live.actual_start)}</span></div>` : ''}
+  </div>`).join('');
+  app.innerHTML = fmShell('#/fm/floor', `
+    <div class="h1">Live PT Floor</div>
+    <div class="kpis mb">
+      <div class="kpi"><div class="num">${d.total}</div><div class="lbl">Total Trainers</div></div>
+      <div class="kpi green"><div class="num">${d.tally.training || 0}</div><div class="lbl">Training</div></div>
+      <div class="kpi"><div class="num">${d.tally.available || 0}</div><div class="lbl">Available</div></div>
+      <div class="kpi amber"><div class="num">${(d.tally.break || 0) + (d.tally.off || 0)}</div><div class="lbl">Break / Off</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${cards}</div>
+  `);
+}
+
+// ============================ FM: TRAINERS ============================
+async function renderFMTrainers() {
+  app.innerHTML = loading('fm', '#/fm/trainers');
+  const rows = await api('GET', '/fm/trainers');
+  app.innerHTML = fmShell('#/fm/trainers', `
+    <div class="h1">Trainers</div>
+    <input class="field mb" id="tsearch" placeholder="🔍  Search" style="max-width:280px">
+    <div class="table-wrap"><table id="ttable">
+      <thead><tr><th>Trainer</th><th>Clients</th><th>Sessions</th><th>Valid</th><th>Confirm %</th><th>Incentive</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(trRow).join('')}</tbody>
+    </table></div>
+  `);
+  function trRow(t) {
+    return `<tr class="tap" onclick="App.go('#/fm/trainer/${t.id}')">
+      <td><b>${esc(t.name)}</b></td><td>${t.clients}</td><td>${t.sessions}</td><td>${t.valid}</td>
+      <td>${t.confirmRate}%</td><td class="money">${rup(t.incentive)}</td>
+      <td><span class="dot on"></span> ON</td></tr>`;
+  }
+  $('tsearch').oninput = (e) => {
+    const t = e.target.value.toLowerCase();
+    document.querySelector('#ttable tbody').innerHTML = rows.filter(r => r.name.toLowerCase().includes(t)).map(trRow).join('');
+  };
+}
+
+// ============================ FM: TRAINER PROFILE ============================
+async function renderFMTrainer(id) {
+  app.innerHTML = loading('fm', '#/fm/trainers');
+  const d = await api('GET', `/fm/trainer/${id}`);
+  const i = d.inc;
+  app.innerHTML = fmShell('#/fm/trainers', `
+    <a class="back-link" onclick="App.go('#/fm/trainers')">← Trainers</a>
+    <div class="h1">${esc(d.trainer.name)}</div>
+    <div class="sub mb">Active · ${d.clients.length} Clients</div>
+    <div class="wrap">
+      <div class="card" style="flex:1;min-width:260px">
+        <div class="h2">This Month</div>
+        <div class="kv"><span class="k">Scheduled</span><span>${d.scheduled}</span></div>
+        <div class="kv"><span class="k">Completed (ran)</span><span>${i.counts.valid + i.counts.pending + i.counts.disputed}</span></div>
+        <div class="kv"><span class="k">Confirmed (valid)</span><span>${i.counts.valid}</span></div>
+        <div class="kv"><span class="k">Cancelled</span><span>${i.counts.cancelled}</span></div>
+        <div class="kv"><span class="k">Disputed</span><span style="color:var(--red)">${i.counts.disputed}</span></div>
+        <div class="divider"></div>
+        <div class="between"><span class="muted">Confirmation Rate</span><b style="color:var(--green)">${i.confirmRate}%</b></div>
+      </div>
+      <div class="card" style="flex:1;min-width:260px">
+        <div class="h2">Clients</div>
+        ${d.clients.map(c => `<div class="kv"><span class="k">${esc(c.name)}</span><span>${c.sessions_used}/${c.sessions_total}</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="wrap">
+      <button class="btn" style="width:auto;padding:12px 18px" onclick="App.go('#/fm/sessions?trainer=${id}')">View All Sessions</button>
+      <button class="btn btn-ghost" style="width:auto;padding:12px 18px" onclick="App.go('#/fm/incentives')">View Incentive</button>
+      <button class="btn btn-ghost" style="width:auto;padding:12px 18px" onclick="App.go('#/fm/audit')">View Audit Log</button>
+    </div>
+  `);
+}
+
+// ============================ FM: ALL SESSIONS ============================
+async function renderFMSessions(query) {
+  app.innerHTML = loading('fm', '#/fm/sessions');
+  const trainers = await api('GET', '/fm/trainers');
+  const qp = new URLSearchParams(query);
+  const load = async () => {
+    const rows = await api('GET', '/fm/sessions?' + qp.toString());
+    document.querySelector('#stable tbody').innerHTML = rows.map(s => `<tr class="tap" onclick="App.go('#/fm/session/${s.id}')">
+      <td>${dISO(s.actual_start || s.scheduled_start)}</td><td>${esc(s.trainer_name)}</td><td>${esc(s.client_name)}</td>
+      <td>${tISO(s.actual_start || s.scheduled_start)}</td><td>${pill(s.status)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No sessions match.</td></tr>';
+  };
+  app.innerHTML = fmShell('#/fm/sessions', `
+    <div class="h1">All PT Sessions</div>
+    <div class="filters">
+      <input class="field" id="fDate" type="date" value="${qp.get('date') || ''}" style="max-width:170px">
+      <select class="field" id="fTrainer"><option value="">All Trainers</option>${trainers.map(t => `<option value="${t.id}" ${qp.get('trainer') == t.id ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+      <select class="field" id="fStatus"><option value="">All Status</option>${['valid', 'pending', 'disputed', 'cancelled', 'scheduled', 'in_progress'].map(s => `<option value="${s}" ${qp.get('status') === s ? 'selected' : ''}>${statusLabel[s]}</option>`).join('')}</select>
+    </div>
+    <div class="table-wrap"><table id="stable">
+      <thead><tr><th>Date</th><th>Trainer</th><th>Client</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody></tbody></table></div>
+  `);
+  const upd = () => {
+    const set = (k, v) => v ? qp.set(k, v) : qp.delete(k);
+    set('date', $('fDate').value); set('trainer', $('fTrainer').value); set('status', $('fStatus').value);
+    load();
+  };
+  ['fDate', 'fTrainer', 'fStatus'].forEach(k => $(k).onchange = upd);
+  load();
+}
+
+// ============================ FM: SESSION DETAIL ============================
+async function renderFMSessionDetail(id) {
+  app.innerHTML = loading('fm', '#/fm/sessions');
+  const s = await api('GET', `/sessions/${id}`);
+  const durTxt = s.actual_start && s.actual_end ? `${Math.floor((new Date(s.actual_end) - new Date(s.actual_start)) / 60000)}m ${Math.floor(((new Date(s.actual_end) - new Date(s.actual_start)) / 1000) % 60)}s` : '—';
+  app.innerHTML = fmShell('#/fm/sessions', `
+    <a class="back-link" onclick="history.back()">← Sessions</a>
+    <div class="between"><div class="h1">${esc(s.code)}</div>${pill(s.status)}</div>
+    <div class="wrap mt">
+      <div class="card" style="flex:1;min-width:260px">
+        <div class="kv"><span class="k">Trainer</span><span>${esc(s.trainer_name)}</span></div>
+        <div class="kv"><span class="k">Client</span><span>${esc(s.client_name)}</span></div>
+        <div class="kv"><span class="k">Gym</span><span>${esc(s.gym_name)} · ${esc(s.gym_location)}</span></div>
+        <div class="kv"><span class="k">Type</span><span>${esc(s.session_type)}</span></div>
+        <div class="divider"></div>
+        <div class="kv"><span class="k">Scheduled</span><span>${tISO(s.scheduled_start)}</span></div>
+        <div class="kv"><span class="k">Actual Start</span><span>${tISOsec(s.actual_start)}</span></div>
+        <div class="kv"><span class="k">Actual End</span><span>${tISOsec(s.actual_end)}</span></div>
+        <div class="kv"><span class="k">Duration</span><span>${durTxt}</span></div>
+      </div>
+      <div class="card" style="flex:1;min-width:260px">
+        <div class="h2">Client Confirmation</div>
+        ${s.status === 'valid' ? `<div class="loc-ok">Confirmed ✓ at ${tISOsec(s.confirmed_at)}</div><div class="kv mt"><span class="k">Method</span><span>${esc(s.confirm_method)}</span></div>`
+          : s.status === 'disputed' ? `<div style="color:var(--red);font-weight:700">Disputed ⚠</div><div class="kv"><span class="k">Reason</span><span>${esc(s.dispute_reason)}</span></div>${s.dispute_detail ? `<div class="muted mt">"${esc(s.dispute_detail)}"</div>` : ''}`
+          : `<div class="muted">Awaiting client confirmation…</div>`}
+        <div class="divider"></div>
+        <div class="h2">Location</div>
+        <div class="loc-ok">${s.inside_gym ? 'Trainer verified · Inside gym' : 'Outside allowed location ⚠'}</div>
+        ${s.trainer_notes ? `<div class="divider"></div><div class="h2">Trainer Notes</div><div class="muted">${esc(s.trainer_notes)}</div>` : ''}
+      </div>
+    </div>
+    <div class="section-label">Audit Trail</div>
+    <div class="card">
+      ${s.audit.map(a => `<div class="kv"><span class="k">${tISOsec(a.ts)} · ${esc(a.actor_name)}</span><span>${esc(a.action)}${a.detail ? ' — ' + esc(a.detail) : ''}</span></div>`).join('') || '<span class="muted">No events.</span>'}
+    </div>
+  `);
+}
+
+// ============================ FM: PACKAGES ============================
+async function renderFMPackages() {
+  app.innerHTML = loading('fm', '#/fm/packages');
+  const pkgs = await api('GET', '/fm/packages');
+  const card = (p) => `<div class="card" style="min-width:240px;flex:1">
+    <b style="font-size:16px">${esc(p.name)}</b>
+    <div class="kv mt"><span class="k">Price</span><span class="money">${rup(p.price)}</span></div>
+    <div class="kv"><span class="k">Sessions</span><span>${p.sessions}</span></div>
+    <div class="kv"><span class="k">Validity</span><span>${p.validity_days} days</span></div>
+    <button class="btn btn-ghost mt" onclick='App.editPkg(${JSON.stringify(p)})'>EDIT</button>
+  </div>`;
+  app.innerHTML = fmShell('#/fm/packages', `
+    <div class="between"><div class="h1">PT Packages</div><button class="btn" style="width:auto;padding:10px 16px" onclick="App.editPkg(null)">+ Create Package</button></div>
+    <div class="wrap mt">${pkgs.map(card).join('')}</div>
+    <div id="pkgForm"></div>
+  `);
+}
+App.editPkg = (p) => {
+  const f = $('pkgForm');
+  f.innerHTML = `<div class="card mt" style="max-width:420px">
+    <div class="h2">${p ? 'Edit' : 'New'} Package</div>
+    <label class="form-label">Name</label><input class="field" id="pName" value="${p ? esc(p.name) : ''}">
+    <label class="form-label">Price (₹)</label><input class="field" id="pPrice" type="number" value="${p ? p.price : ''}">
+    <label class="form-label">Sessions</label><input class="field" id="pSess" type="number" value="${p ? p.sessions : ''}">
+    <label class="form-label">Validity (days)</label><input class="field" id="pVal" type="number" value="${p ? p.validity_days : ''}">
+    <button class="btn mt" id="pSave">SAVE</button>
+  </div>`;
+  $('pSave').onclick = async () => {
+    try {
+      await api('POST', '/fm/packages', { id: p ? p.id : undefined, name: $('pName').value, price: +$('pPrice').value, sessions: +$('pSess').value, validity_days: +$('pVal').value });
+      toast('Saved ✓', 'ok'); renderFMPackages();
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  f.scrollIntoView({ behavior: 'smooth' });
+};
+
+// ============================ FM: LEAKAGE ============================
+async function renderFMLeakage() {
+  app.innerHTML = loading('fm', '#/fm/leakage');
+  const d = await api('GET', '/fm/leakage');
+  const flags = d.flags.map(f => `<div class="alert ${f.level === 'red' ? 'red' : 'yellow'}">
+    <div class="between"><b>${f.level === 'red' ? '🔴' : '🟡'} ${esc(f.trainer)}</b></div>
+    <div class="muted mt">${esc(f.title)}</div>
+    <button class="btn btn-ghost investigate" style="width:auto;padding:8px 16px" onclick="App.go('#/fm/sessions?trainer=${f.trainer_id}')">INVESTIGATE</button>
+  </div>`).join('');
+  app.innerHTML = fmShell('#/fm/leakage', `
+    <div class="h1">PT Revenue Protection</div>
+    <div class="sub mb">September 2026 · Attention required</div>
+    <div class="kpis mb">
+      <div class="kpi amber"><div class="num">${d.unconfirmed}</div><div class="lbl">Unconfirmed Sessions</div></div>
+      <div class="kpi red"><div class="num">${d.disputed}</div><div class="lbl">Disputed Sessions</div></div>
+      <div class="kpi red"><div class="num">${d.suspicious}</div><div class="lbl">Suspicious Patterns</div></div>
+    </div>
+    <div class="section-label">Suspicious Activity</div>
+    ${flags || '<div class="card muted">No suspicious patterns detected. The system flags patterns — it never auto-accuses.</div>'}
+    <div class="sub mt">The system flags patterns for review; it does not automatically accuse anyone of cheating.</div>
+  `);
+}
+
+// ============================ FM: INCENTIVES ============================
+async function renderFMIncentives() {
+  app.innerHTML = loading('fm', '#/fm/incentives');
+  const d = await api('GET', '/fm/incentives');
+  app.innerHTML = fmShell('#/fm/incentives', `
+    <div class="between"><div class="h1">September Incentives</div>
+      <div class="row">
+        <button class="btn btn-ghost" style="width:auto;padding:10px 16px" onclick="App.toast('Report exported (demo)')">Export Report</button>
+        <button class="btn ${d.locked ? 'btn-ghost' : ''}" style="width:auto;padding:10px 16px" id="lockBtn">${d.locked ? '🔒 Locked' : 'Lock Month'}</button>
+      </div></div>
+    <div class="table-wrap mt"><table>
+      <thead><tr><th>Trainer</th><th>Valid Sessions</th><th>Rate</th><th>Incentive</th></tr></thead>
+      <tbody>${d.rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.valid}</td><td>${rup(r.rate)}</td><td class="money">${rup(r.incentive)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">Total Payable</td><td class="money" style="font-size:17px;color:var(--green)">${rup(d.total)}</td></tr></tfoot>
+    </table></div>
+    <div class="sub mt">Once the month is locked, trainers cannot alter September sessions.</div>
+  `);
+  $('lockBtn').onclick = async () => {
+    if (d.locked) return toast('Already locked');
+    if (!confirm('Lock September? Sessions can no longer be altered.')) return;
+    await api('POST', '/fm/incentives/lock'); toast('September locked 🔒', 'ok'); renderFMIncentives();
+  };
+}
+
+// ============================ FM: RULES ============================
+async function renderFMRules() {
+  app.innerHTML = loading('fm', '#/fm/rules');
+  const r = await api('GET', '/fm/rules');
+  app.innerHTML = fmShell('#/fm/rules', `
+    <div class="h1">Incentive Settings</div>
+    <div class="wrap mt">
+      <div class="card" style="flex:1;min-width:240px">
+        <div class="h2">Session Incentive (by valid sessions)</div>
+        <div id="tiers">${r.tiers.map((t, i) => `<div class="row" style="margin-bottom:8px">
+          <input class="field" style="width:70px" value="${t.min}" data-t="${i}" data-f="min">
+          <span class="muted">–</span>
+          <input class="field" style="width:70px" value="${t.max == null ? '' : t.max}" placeholder="∞" data-t="${i}" data-f="max">
+          <span class="muted">→ ₹</span>
+          <input class="field" style="width:80px" value="${t.rate}" data-t="${i}" data-f="rate">
+          <span class="muted">/session</span>
+        </div>`).join('')}</div>
+      </div>
+      <div class="card" style="flex:1;min-width:240px">
+        <div class="h2">Bonus</div>
+        ${r.bonuses.map(b => `<div class="kv"><span class="k">${esc(b.label)}</span><b style="color:var(--green)">+${rup(b.amount)}</b></div>`).join('')}
+        <div class="divider"></div>
+        <div class="h2">Penalty</div>
+        <div class="kv"><span class="k">Disputed session</span><b style="color:var(--red)">${rup(r.penalties.disputed)}</b></div>
+        <div class="kv"><span class="k">Invalid session</span><b style="color:var(--red)">${rup(r.penalties.invalid)}</b></div>
+      </div>
+    </div>
+    <button class="btn mt" style="max-width:220px" id="saveRules">SAVE RULES</button>
+  `);
+  $('saveRules').onclick = async () => {
+    document.querySelectorAll('#tiers input').forEach(inp => {
+      const t = r.tiers[+inp.dataset.t]; const f = inp.dataset.f;
+      t[f] = inp.value === '' ? null : Number(inp.value);
+    });
+    await api('POST', '/fm/rules', r); toast('Rules saved ✓', 'ok');
+  };
+}
+
+// ============================ FM: AUDIT ============================
+async function renderFMAudit() {
+  app.innerHTML = loading('fm', '#/fm/audit');
+  const rows = await api('GET', '/fm/audit');
+  app.innerHTML = fmShell('#/fm/audit', `
+    <div class="h1">Audit Log</div>
+    <div class="sub mb">Nobody can silently change history.</div>
+    <div class="card">
+      ${rows.map(a => `<div class="list-item">
+        <div class="time-col" style="width:auto;min-width:120px">${dISO(a.ts)} ${tISO(a.ts)}</div>
+        <div style="flex:1"><b>${esc(a.actor_name)}</b> <span class="muted">${esc(a.action)}</span> ${a.code ? `<span class="faint">${esc(a.code)}</span>` : ''}
+        ${a.detail ? `<div class="muted" style="font-size:12px">${esc(a.detail)}</div>` : ''}</div>
+      </div>`).join('')}
+    </div>
+  `);
+}
+
+// ============================ FM: NOTIFICATIONS ============================
+async function renderFMNotifications() {
+  app.innerHTML = loading('fm', '#/fm/notifications');
+  const items = await api('GET', '/fm/notifications');
+  app.innerHTML = fmShell('#/fm/notifications', `
+    <div class="h1">Notifications</div>
+    <div class="mt">${items.map(n => `<div class="alert ${n.level}">${n.level === 'red' ? '🔴' : n.level === 'yellow' ? '🟡' : '✓'} ${esc(n.text)}</div>`).join('')}</div>
+  `);
+}
+
+// ============================ FM: CLIENTS ============================
+async function renderFMClients() {
+  app.innerHTML = loading('fm', '#/fm/clients');
+  const trainers = await api('GET', '/fm/trainers');
+  // reuse: gather all client packages via trainers' clients
+  let all = [];
+  for (const t of trainers) { const d = await api('GET', `/trainer/${t.id}/clients`); d.forEach(c => all.push({ ...c, trainer: t.name })); }
+  const abTag = (s) => s === 'complete' ? '<span class="pill valid">Complete</span>' : s === 'draft' ? '<span class="pill pending">Draft</span>' : '<span class="pill cancelled">Not started</span>';
+  app.innerHTML = fmShell('#/fm/clients', `
+    <div class="between"><div class="h1">Clients</div><button class="btn" style="width:auto;padding:10px 16px" onclick="App.go('#/add-client')">+ Add Client</button></div>
+    <div class="table-wrap mt"><table>
+      <thead><tr><th>Client</th><th>Trainer</th><th>Sessions</th><th>Assessment</th><th>Progress</th></tr></thead>
+      <tbody>${all.map(c => { const pct = Math.round(c.sessions_used / c.sessions_total * 100); return `<tr class="tap" onclick="App.go('#/client/${c.id}')">
+        <td><b>${esc(c.name)}</b></td><td>${esc(c.trainer)}</td><td>${c.sessions_used}/${c.sessions_total}</td>
+        <td>${abTag(c.assessment)}</td>
+        <td style="min-width:140px"><div class="progress ${pct >= 75 ? 'green' : ''}"><i style="width:${pct}%"></i></div></td></tr>`; }).join('')}</tbody>
+    </table></div>
+  `);
+}
+
+// ============================ CLIENT ONBOARDING + PRE-TRAINING ASSESSMENT ============================
+// Data-driven assessment based on a standard PT pre-training checklist. The "Minimum Assessment
+// Package" items are marked required (★); the full test library is available but optional/collapsed.
+const RESULTS = ['—', 'Normal', 'Limited ROM', 'Asymmetry (L)', 'Asymmetry (R)', 'Pain', 'Poor control'];
+const PARQ = [
+  'Has a doctor ever said you have a heart condition and that you should only do physical activity recommended by a doctor?',
+  'Do you feel pain in your chest when you do physical activity?',
+  'In the past month, have you had chest pain when you were not doing physical activity?',
+  'Do you lose your balance because of dizziness, or do you ever lose consciousness?',
+  'Do you have a bone or joint problem that could be made worse by a change in your physical activity?',
+  'Is a doctor currently prescribing drugs for your blood pressure or a heart condition?',
+  'Do you know of any other reason why you should not do physical activity?',
+];
+const NOTICE = ['Pain (during, after, or at rest)', 'Range of motion (restricted / excessive / asymmetrical)', 'Movement control (smooth vs uncontrolled)', 'Compensation (trunk lean, rib flare, pelvic rotation, shoulder elevation)', 'Stability', 'Balance', 'Muscle recruitment / dominant strategy', 'Side-to-side differences', 'Breathing (breath-holding, tension)', 'Fatigue (decline in technique or control)'];
+const aslug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const libTests = (gid, names) => names.map(n => ({ id: gid + '.' + aslug(n), label: n, type: 'test' }));
+
+const ASSESS = [
+  { id: 'screen', title: 'Screening & Baseline', groups: [
+    { title: 'Physical Activity Readiness (PAR-Q+)', items: [{ id: 'parq', type: 'parq', mand: true }, { id: 'parq_notes', label: 'Notes on any YES answers', type: 'textarea' }] },
+    { title: 'Medical & injury history', items: [
+      { id: 'med_history', label: 'Injuries, surgeries, pain, medication, conditions', type: 'textarea', mand: true },
+      { id: 'family_history', label: 'Family health history (cardiovascular, metabolic, hereditary)', type: 'textarea' },
+    ] },
+    { title: 'Lifestyle & exercise history', items: [
+      { id: 'sleep', label: 'Sleep', unit: 'h/night', type: 'number' },
+      { id: 'stress', label: 'Stress level', type: 'select', options: ['Low', 'Moderate', 'High'] },
+      { id: 'sedentary', label: 'Sedentary time', unit: 'h/day', type: 'number' },
+      { id: 'occupation', label: 'Occupation', type: 'text' },
+      { id: 'activity', label: 'General activity level', type: 'select', options: ['Sedentary', 'Lightly active', 'Active', 'Very active'] },
+      { id: 'exp', label: 'Training experience', type: 'select', options: ['None', 'Beginner', 'Intermediate', 'Advanced'], mand: true },
+      { id: 'freq', label: 'Current training frequency', unit: 'days/wk', type: 'number' },
+      { id: 'tolerance', label: 'Exercise tolerance / notes', type: 'textarea' },
+    ] },
+    { title: 'Goals', items: [
+      { id: 'primary_goal', label: 'Primary goal', type: 'select', options: ['Fat loss', 'Muscle gain', 'General fitness', 'Strength', 'Endurance', 'Mobility', 'Rehab support', 'Sport-specific'], mand: true },
+      { id: 'goal_detail', label: 'Goal detail / target', type: 'textarea' },
+      { id: 'timeline', label: 'Target timeline', type: 'text' },
+    ] },
+    { title: 'Informed consent', items: [{ id: 'consent', label: 'Client understands the process, risks and responsibilities, and consents to training', type: 'yesno', mand: true }] },
+    { title: 'Resting vitals & measures', items: [
+      { id: 'rhr', label: 'Resting heart rate', unit: 'bpm', type: 'number', mand: true },
+      { id: 'bp', label: 'Resting blood pressure', type: 'bp', mand: true },
+      { id: 'height', label: 'Height', unit: 'cm', type: 'number', mand: true },
+      { id: 'weight', label: 'Weight', unit: 'kg', type: 'number', mand: true },
+      { id: 'bmi', label: 'BMI (auto)', type: 'calc', calc: 'bmi' },
+    ] },
+    { title: 'Stop-and-refer check', items: [{ id: 'redflags', label: 'Any concerning signs — chest pain, fainting, unusual breathlessness, acute injury?', type: 'select', options: ['None — cleared to test', 'Present — refer before physical testing'], hint: 'If present, do not proceed with physical testing until appropriately assessed.' }] },
+  ] },
+  { id: 'body', title: 'Body Composition & Anthropometry', groups: [
+    { title: 'Measurements', items: [
+      { id: 'waist', label: 'Waist circumference', unit: 'cm', type: 'number', mand: true },
+      { id: 'hip', label: 'Hip circumference', unit: 'cm', type: 'number' },
+      { id: 'whr', label: 'Waist-to-hip ratio (auto)', type: 'calc', calc: 'whr' },
+      { id: 'whtr', label: 'Waist-to-height ratio (auto)', type: 'calc', calc: 'whtr' },
+      { id: 'bodyfat', label: 'Body fat', unit: '%', type: 'number' },
+      { id: 'bf_method', label: 'Method', type: 'select', options: ['Skinfold', 'BIA', 'InBody', 'Other'] },
+      { id: 'muscle_mass', label: 'Skeletal muscle mass', unit: 'kg', type: 'number' },
+    ] },
+    { title: 'Circumferences (optional)', collapsible: true, items: [
+      { id: 'c_arm', label: 'Arm', unit: 'cm', type: 'number' }, { id: 'c_chest', label: 'Chest', unit: 'cm', type: 'number' },
+      { id: 'c_thigh', label: 'Thigh', unit: 'cm', type: 'number' }, { id: 'c_calf', label: 'Calf', unit: 'cm', type: 'number' },
+    ] },
+    { title: 'Photographic baseline', items: [{ id: 'photo_consent', label: 'Standardized photos captured (with consent)', type: 'yesno' }] },
+  ] },
+  { id: 'posture', title: 'Postural Assessment (3 views)', groups: [
+    { title: 'Anterior (front) — summary', items: [{ id: 'post_ant.summary', label: 'Overall anterior finding', type: 'select', options: ['Within normal limits', 'Minor deviations', 'Notable deviations'], mand: true }, { id: 'post_ant.note', label: 'Notes', type: 'text' }] },
+    { title: 'Anterior detail (optional)', collapsible: true, note: 'Do not infer tightness/weakness from static posture alone.', items: libTests('ant', ['Head alignment', 'Shoulder height', 'Shoulder symmetry', 'Clavicle alignment', 'Elbow alignment', 'Wrist alignment', 'Pelvic alignment', 'Knee alignment', 'Patellar position', 'Tibial alignment', 'Ankle alignment', 'Foot alignment']) },
+    { title: 'Lateral (side) — summary', items: [{ id: 'post_lat.summary', label: 'Overall lateral finding', type: 'select', options: ['Within normal limits', 'Minor deviations', 'Notable deviations'], mand: true }, { id: 'post_lat.note', label: 'Notes', type: 'text' }] },
+    { title: 'Lateral detail (optional)', collapsible: true, items: libTests('lat', ['Head position', 'Cervical curve', 'Thoracic curve', 'Shoulder position', 'Rib cage position', 'Lumbar curve', 'Pelvic position', 'Hip position', 'Knee position', 'Ankle position']) },
+    { title: 'Posterior (back) — summary', items: [{ id: 'post_post.summary', label: 'Overall posterior finding', type: 'select', options: ['Within normal limits', 'Minor deviations', 'Notable deviations'], mand: true }, { id: 'post_post.note', label: 'Notes', type: 'text' }] },
+    { title: 'Posterior detail (optional)', collapsible: true, items: libTests('post', ['Head position', 'Shoulder height', 'Scapular position', 'Scapular movement', 'Thoracic spine', 'Spinal alignment', 'Pelvis', 'Hip', 'Knee', 'Achilles', 'Foot']) },
+  ] },
+  { id: 'mobility', title: 'Mobility & Flexibility', groups: [
+    { title: 'Key mobility (required)', items: [
+      { id: 'mobkey.shoulder', label: 'Shoulder mobility (overhead reach)', type: 'test', mand: true },
+      { id: 'mobkey.thoracic', label: 'Thoracic mobility (rotation / extension)', type: 'test', mand: true },
+      { id: 'mobkey.hip', label: 'Hip mobility', type: 'test', mand: true },
+      { id: 'mobkey.hamstring', label: 'Hamstring (SLR / 90-90)', type: 'test', mand: true },
+      { id: 'mobkey.ankle', label: 'Ankle dorsiflexion (knee-to-wall)', type: 'test', mand: true },
+    ] },
+    { title: 'Neck & upper body (optional)', collapsible: true, items: libTests('mobnu', ['Cervical flexion', 'Cervical extension', 'Cervical rotation', 'Cervical lateral flexion', 'Shoulder flexion ROM', 'Shoulder extension ROM', 'Shoulder abduction ROM', 'Shoulder horizontal abduction', 'Shoulder horizontal adduction', 'Shoulder external rotation', 'Shoulder internal rotation', 'Thoracic rotation', 'Thoracic extension']) },
+    { title: 'Shoulder complex & scapular (optional)', collapsible: true, items: libTests('mobsc', ['Scapular dyskinesis observation', 'Wall slide', 'Wall push-up', 'Scapular retraction', 'Scapular depression', 'Scapular upward rotation']) },
+    { title: 'Lower body mobility (optional)', collapsible: true, items: libTests('moblb', ['Hip flexion ROM', 'Hip extension ROM', 'Thomas test', 'Modified Thomas test', 'Hip internal rotation', 'Hip external rotation', '90/90 hip rotation', 'Hamstring SLR', 'Hamstring 90/90', 'Adductor flexibility', 'Butterfly test', 'Piriformis / posterior hip', 'Knee flexion ROM', 'Knee extension ROM', 'Gastrocnemius flexibility', 'Soleus flexibility', 'Foot mobility']) },
+  ] },
+  { id: 'functional', title: 'Functional Movement', groups: [
+    { title: 'Key patterns (required)', items: [
+      { id: 'fnkey.squat', label: 'Overhead / bodyweight squat', type: 'test', mand: true },
+      { id: 'fnkey.hinge', label: 'Hip hinge / RDL pattern', type: 'test', mand: true },
+      { id: 'fnkey.lunge', label: 'Lunge (forward / reverse)', type: 'test', mand: true },
+    ] },
+    { title: 'Squat & lower-body (optional)', collapsible: true, items: libTests('fnsq', ['Overhead squat assessment', 'Bodyweight squat', 'Squat to box', 'Single-leg squat', 'Step-down test', 'Split squat', 'Forward lunge', 'Reverse lunge', 'Lateral lunge']) },
+    { title: 'Hip & pelvic control (optional)', collapsible: true, items: libTests('fnhip', ['Single-leg stance test', 'Trendelenburg observation', 'Single-leg bridge', 'Glute bridge', 'Hip hinge assessment', 'Romanian deadlift pattern', 'Bird dog', 'Quadruped rock-back']) },
+    { title: 'Upper-body functional (optional)', collapsible: true, items: libTests('fnup', ['Push-up assessment', 'Wall push-up', 'Incline push-up', 'Plank', 'Side plank', 'Shoulder overhead reach', 'Wall angel', 'Prone Y', 'Prone T', 'Prone W', 'Prone I']) },
+    { title: 'Core stability (optional)', collapsible: true, items: libTests('fncore', ['Front plank', 'Side plank', 'Dead bug', 'Bird dog', 'Hollow body hold', 'Curl-up test', 'Pallof press', 'Sorensen test']) },
+    { title: 'Additional movement screens (optional)', collapsible: true, items: libTests('fms', ['Functional Movement Screen (FMS)', 'Overhead squat with dowel', 'Active straight leg raise', 'Shoulder mobility screen', 'Trunk stability push-up', 'Rotary stability test', 'Deep squat', 'Hurdle step', 'Inline lunge', 'Functional reach test', 'Gait assessment', 'Stair assessment', 'Foot & ankle functional']) },
+  ] },
+  { id: 'strength', title: 'Strength & Endurance', groups: [
+    { title: 'Key strength (required)', items: [
+      { id: 'stkey.pushup', label: 'Push-up / push test (reps → R)', type: 'test', mand: true },
+      { id: 'stkey.row', label: 'Pulling pattern (row / lat pulldown)', type: 'test', mand: true },
+      { id: 'stkey.core', label: 'Core stability (plank / dead bug)', type: 'test', mand: true },
+      { id: 'stkey.squatreps', label: 'Basic lower-body strength (squat / sit-to-stand reps → R)', type: 'test', mand: true },
+    ] },
+    { title: 'Upper-body strength (optional)', collapsible: true, items: libTests('stup', ['Push-up test', 'Modified push-up test', 'Chest press test', 'Shoulder press test', 'Lat pulldown test', 'Seated row test', 'Dumbbell row', 'Grip strength test', 'Biceps curl test', 'Triceps extension test']) },
+    { title: 'Rotator cuff & shoulder stability (optional)', collapsible: true, items: libTests('strc', ['Resisted external rotation', 'Resisted internal rotation', 'Side-lying external rotation', 'Scaption / full can', 'Shoulder abduction resistance', 'Serratus punch', 'Lower trapezius raise']) },
+    { title: 'Lower-body strength (optional)', collapsible: true, items: libTests('stlb', ['Bodyweight squat test', 'Sit-to-stand test', 'Leg press test', 'Step-up test', 'Single-leg sit-to-stand', 'Wall sit test', 'Split squat test', 'Romanian deadlift test', 'Hip thrust / bridge test', 'Hamstring curl test', 'Knee extension test', 'Calf raise test', 'Single-leg calf raise test', 'Tibialis raise test']) },
+    { title: 'Hip abductor & adductor (optional)', collapsible: true, items: libTests('sthip', ['Side-lying hip abduction', 'Standing hip abduction', 'Resisted hip abduction', 'Hip adduction test', 'Copenhagen plank', 'Clamshell test']) },
+    { title: 'Back & posterior chain (optional)', collapsible: true, items: libTests('stbk', ['Back extension test', 'Hip hinge test', 'Bird dog', 'Sorensen test', 'Prone hip extension', 'Hamstring bridge']) },
+  ] },
+  { id: 'balance', title: 'Balance & Neuromuscular', groups: [
+    { title: 'Required', items: [{ id: 'balkey.sl', label: 'Single-leg balance (seconds → L / R)', type: 'test', mand: true }] },
+    { title: 'Balance tests (optional)', collapsible: true, note: 'Hop / high-impact tests are not needed for most beginners.', items: libTests('bal', ['Tandem stance', 'Tandem walk', 'Single-leg balance eyes closed', 'Y-balance test', 'Star excursion balance test', 'Single-leg hop', 'Landing assessment', 'Dynamic step test']) },
+  ] },
+  { id: 'cardio', title: 'Cardiovascular Fitness', groups: [
+    { title: 'Cardio test (required)', items: [
+      { id: 'cardio_test', label: 'Test used', type: 'select', options: ['Talk test', '3-min step test', '6-min walk', '1-mile walk', 'Rockport 1-mile walk', 'Submaximal treadmill', 'Submaximal bike'], mand: true },
+      { id: 'cardio_result', label: 'Result — HR response / distance / time', type: 'textarea' },
+      { id: 'rpe', label: 'RPE (1–10)', type: 'number' },
+      { id: 'hr_recovery', label: 'HR recovery (bpm drop in 1 min)', type: 'number' },
+    ] },
+  ] },
+  { id: 'summary', title: 'Trainer’s Assessment Conclusion', groups: [
+    { title: 'Conclusion (required)', note: 'Document what you observed and how you tested it — not just labels like “tight hamstrings”.', items: [
+      { id: 'strengths', label: 'Client strengths', type: 'textarea', mand: true },
+      { id: 'limitations', label: 'Limitations to work around', type: 'textarea', mand: true },
+      { id: 'priorities', label: 'Training priorities', type: 'textarea', mand: true },
+      { id: 'rationale', label: 'Program rationale', type: 'textarea', mand: true },
+    ] },
+  ] },
+];
+
+const clientsHash = () => (USER && USER.role === 'fm') ? '#/fm/clients' : '#/clients';
+const wrapShell = (content) => (USER && USER.role === 'fm') ? fmShell('#/fm/clients', content) : mobileShell('#/clients', content);
+function assessBadge(status) {
+  if (status === 'complete') return `<div class="abadge ok">✓ Assessment complete</div>`;
+  if (status === 'draft') return `<div class="abadge draft">◷ Assessment in progress</div>`;
+  return `<div class="abadge none">● Assessment not started</div>`;
+}
+
+// ---- ADD CLIENT ----
+async function renderAddClient() {
+  app.innerHTML = wrapShell('<div class="muted">Loading…</div>');
+  const packages = await api('GET', '/fm/packages');
+  const isFM = USER.role === 'fm';
+  const trainers = isFM ? await api('GET', '/fm/trainers') : [{ id: USER.id, name: USER.name }];
+  app.innerHTML = wrapShell(`
+    <a class="back-link" onclick="App.go('${clientsHash()}')">← Clients</a>
+    <div class="h1">Add Client</div>
+    <div class="sub mb">Enter basic details, then complete the pre-training assessment (step one of onboarding).</div>
+    <div class="card" style="max-width:560px">
+      <label class="form-label">Full name <span class="req">★</span></label><input class="field" id="ac_name">
+      <div class="two"><div><label class="form-label">Phone</label><input class="field" id="ac_phone"></div>
+        <div><label class="form-label">Age</label><input class="field" id="ac_age" type="number"></div></div>
+      <div class="two"><div><label class="form-label">Gender</label><select class="field" id="ac_gender"><option value="">—</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label class="form-label">Primary goal</label><select class="field" id="ac_goal"><option value="">—</option>${['Fat loss', 'Muscle gain', 'General fitness', 'Strength', 'Endurance', 'Mobility'].map(o => `<option>${o}</option>`).join('')}</select></div></div>
+      ${isFM ? `<label class="form-label">Assign trainer</label><select class="field" id="ac_trainer">${trainers.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>` : `<input type="hidden" id="ac_trainer" value="${USER.id}">`}
+      <div class="two"><div><label class="form-label">PT package</label><select class="field" id="ac_pkg"><option value="">None for now</option>${packages.map(p => `<option value="${p.id}">${esc(p.name)} · ${rup(p.price)}</option>`).join('')}</select></div>
+        <div><label class="form-label">Start date</label><input class="field" id="ac_start" type="date" value="2026-11-26"></div></div>
+      <button class="btn mt" id="ac_btn">Create &amp; start assessment →</button>
+    </div>
+  `);
+  $('ac_btn').onclick = async () => {
+    const name = $('ac_name').value.trim();
+    if (!name) { toast('Name is required', 'err'); return; }
+    try {
+      const body = {
+        name, phone: $('ac_phone').value, age: +$('ac_age').value || null, gender: $('ac_gender').value,
+        goal: $('ac_goal').value, trainer_id: +($('ac_trainer').value) || USER.id,
+        package_id: +$('ac_pkg').value || null, start_date: $('ac_start').value,
+      };
+      const r = await api('POST', '/clients', body);
+      toast('Client created ✓', 'ok');
+      go('#/assessment/' + r.client_id);
+    } catch (e) { toast(e.message, 'err'); }
+  };
+}
+
+// ---- ASSESSMENT ----
+let AST = {}, ACID = null, ATID = null;
+const anum = (x) => { const n = parseFloat(x); return isNaN(n) ? null : n; };
+
+function parqHTML(val) {
+  val = val || [];
+  return `<div class="parq">${PARQ.map((qq, i) => `<div class="parq-row"><div class="parq-q">${i + 1}. ${esc(qq)}</div>
+    <div class="yesno" data-aid="parq" data-idx="${i}"><button type="button" class="yn ${val[i] === 'yes' ? 'sel' : ''}" data-val="yes">Yes</button><button type="button" class="yn ${val[i] === 'no' ? 'sel' : ''}" data-val="no">No</button></div></div>`).join('')}</div>`;
+}
+function testRow(it, val) {
+  val = val || {};
+  const opts = RESULTS.map(o => `<option ${val.res === o ? 'selected' : ''}>${o}</option>`).join('');
+  return `<div class="trow"><div class="trow-name">${esc(it.label)}${it.mand ? ' <span class="req">★</span>' : ''}</div>
+    <div class="trow-ctl">
+      <select class="field sm" data-aid="${it.id}" data-part="res">${opts}</select>
+      <input class="field sm xs" placeholder="L" data-aid="${it.id}" data-part="L" value="${esc(val.L || '')}">
+      <input class="field sm xs" placeholder="R" data-aid="${it.id}" data-part="R" value="${esc(val.R || '')}">
+      <input class="field sm note" placeholder="Notes" data-aid="${it.id}" data-part="note" value="${esc(val.note || '')}">
+    </div></div>`;
+}
+function fieldHTML(it, val) {
+  if (it.type === 'test') return testRow(it, val);
+  if (it.type === 'parq') return parqHTML(val);
+  const req = it.mand ? ' <span class="req">★</span>' : '';
+  const unit = it.unit ? ` <span class="faint">(${it.unit})</span>` : '';
+  const lab = `<label class="form-label">${esc(it.label)}${req}${unit}</label>`;
+  switch (it.type) {
+    case 'textarea': return lab + `<textarea class="field" data-aid="${it.id}">${esc(val || '')}</textarea>`;
+    case 'select': return lab + `<select class="field" data-aid="${it.id}"><option value="">—</option>${it.options.map(o => `<option ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>` + (it.hint ? `<div class="hint">${esc(it.hint)}</div>` : '');
+    case 'yesno': return lab + `<div class="yesno" data-aid="${it.id}"><button type="button" class="yn ${val === 'yes' ? 'sel' : ''}" data-val="yes">Yes</button><button type="button" class="yn ${val === 'no' ? 'sel' : ''}" data-val="no">No</button></div>` + (it.hint ? `<div class="hint">${esc(it.hint)}</div>` : '');
+    case 'bp': { const v = val || {}; return lab + `<div class="bp"><input class="field" placeholder="Systolic" type="number" data-aid="${it.id}" data-part="sys" value="${esc(v.sys || '')}"><span class="faint">/</span><input class="field" placeholder="Diastolic" type="number" data-aid="${it.id}" data-part="dia" value="${esc(v.dia || '')}"></div>`; }
+    case 'calc': return lab + `<div class="calcbox" id="calc-${it.calc}">—</div>`;
+    case 'number': return lab + `<input class="field" type="number" inputmode="decimal" data-aid="${it.id}" value="${esc(val || '')}">`;
+    default: return lab + `<input class="field" data-aid="${it.id}" value="${esc(val || '')}">`;
+  }
+}
+function groupHTML(g) {
+  const body = g.items.map(it => fieldHTML(it, AST[it.id])).join('');
+  const note = g.note ? `<div class="hint">${esc(g.note)}</div>` : '';
+  if (g.collapsible) return `<details class="grp"><summary>${esc(g.title)} <span class="faint">${g.items.length}</span></summary><div class="grp-body">${note}${body}</div></details>`;
+  return `<div class="card grp-card"><div class="grp-title">${esc(g.title)}</div>${note}${body}</div>`;
+}
+function assessMandItems() { const out = []; ASSESS.forEach(p => p.groups.forEach(g => g.items.forEach(it => { if (it.mand) out.push(it); }))); return out; }
+function assessFilled(it) {
+  const v = AST[it.id];
+  if (it.type === 'parq') { const a = AST.parq || []; return a.length >= PARQ.length && PARQ.every((_, i) => a[i]); }
+  if (it.type === 'bp') return !!(v && v.sys && v.dia);
+  if (it.type === 'test') return !!(v && v.res && v.res !== '—');
+  return v !== undefined && v !== null && String(v).trim() !== '';
+}
+function assessRecompute() {
+  const w = anum(AST.weight), h = anum(AST.height), wa = anum(AST.waist), hip = anum(AST.hip);
+  const set = (id, t) => { const el = document.getElementById('calc-' + id); if (el) el.textContent = t; };
+  set('bmi', (w && h) ? (w / Math.pow(h / 100, 2)).toFixed(1) + ' kg/m²' : '—');
+  set('whr', (wa && hip) ? (wa / hip).toFixed(2) : '—');
+  set('whtr', (wa && h) ? (wa / h).toFixed(2) : '—');
+}
+function assessMeter() {
+  const items = assessMandItems(); const done = items.filter(assessFilled).length;
+  const el = document.getElementById('ameter'); if (el) { el.textContent = `${done} / ${items.length} required`; el.classList.toggle('done', done === items.length); }
+  return { done, total: items.length };
+}
+async function renderAssessment(cid) {
+  app.innerHTML = wrapShell('<div class="muted">Loading…</div>');
+  const client = await api('GET', `/client/${cid}`);
+  const a = (await api('GET', `/client/${cid}/assessment`)).assessment;
+  ACID = +cid; AST = (a && a.data) ? JSON.parse(JSON.stringify(a.data)) : {};
+  ATID = (a && a.trainer_id) || (USER.role === 'trainer' ? USER.id : null);
+  const chips = ASSESS.map((p, i) => `<button class="pchip" onclick="document.getElementById('ph-${p.id}').scrollIntoView({behavior:'smooth',block:'start'})">${i + 1}. ${esc(p.title)}</button>`).join('');
+  const phases = ASSESS.map((p, i) => `<section id="ph-${p.id}" class="phase"><div class="phase-head"><span class="phase-num">${i + 1}</span><div class="h2" style="margin:0">${esc(p.title)}</div></div>${p.groups.map(groupHTML).join('')}</section>`).join('');
+  app.innerHTML = wrapShell(`
+    <a class="back-link" onclick="App.go('#/client/${cid}')">← ${esc(client.client.name)}</a>
+    <div class="between"><div><div class="h1" style="margin:0">Pre-Training Assessment</div><div class="sub">${esc(client.client.name)}</div></div>
+      ${a && a.status === 'complete' ? '<span class="pill valid">Complete</span>' : '<span class="pill pending">Draft</span>'}</div>
+    <details class="grp mt"><summary>What to notice during every assessment <span class="faint">${NOTICE.length}</span></summary><div class="grp-body"><ol class="notice">${NOTICE.map(n => `<li>${esc(n)}</li>`).join('')}</ol></div></details>
+    <div class="pchips">${chips}</div>
+    <form id="aform" onsubmit="return false">${phases}</form>
+    <div class="save-bar">
+      <span class="ameter" id="ameter">0 / 0 required</span>
+      <div class="row"><button class="btn btn-ghost" style="width:auto;padding:11px 16px" id="aSaveDraft">Save draft</button>
+      <button class="btn" style="width:auto;padding:11px 18px" id="aComplete">Complete ✓</button></div>
+    </div>
+  `);
+  const root = $('aform');
+  const setVal = (aid, part, idx, value) => {
+    if (aid === 'parq') { AST.parq = AST.parq || []; AST.parq[+idx] = value; }
+    else if (part) { AST[aid] = AST[aid] || {}; AST[aid][part] = value; }
+    else { AST[aid] = value; }
+  };
+  const onEdit = (el) => { if (!el.dataset || !el.dataset.aid) return; setVal(el.dataset.aid, el.dataset.part, el.dataset.idx, el.value); if (['weight', 'height', 'waist', 'hip'].includes(el.dataset.aid)) assessRecompute(); assessMeter(); };
+  root.addEventListener('input', e => onEdit(e.target));
+  root.addEventListener('change', e => { if (e.target.tagName === 'SELECT') onEdit(e.target); });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('.yn'); if (!b) return;
+    const wrap = b.parentElement; wrap.querySelectorAll('.yn').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+    setVal(wrap.dataset.aid, null, wrap.dataset.idx, b.dataset.val); assessMeter();
+  });
+  const save = async (status) => {
+    if (status === 'complete') { const m = assessMeter(); if (m.done < m.total) { toast(`${m.total - m.done} required field(s) still empty`, 'err'); return; } }
+    try { await api('POST', `/client/${ACID}/assessment`, { data: AST, status, trainer_id: ATID }); toast(status === 'complete' ? 'Assessment completed ✓' : 'Draft saved ✓', 'ok'); if (status === 'complete') go('#/client/' + ACID); }
+    catch (e) { toast(e.message, 'err'); }
+  };
+  $('aSaveDraft').onclick = () => save('draft');
+  $('aComplete').onclick = () => save('complete');
+  assessRecompute(); assessMeter();
+}
+
+// ============================ ROUTER ============================
+const routes = [
+  [/^#\/home$/, renderHome, 'trainer'],
+  [/^#\/clients$/, renderClients, 'trainer'],
+  [/^#\/add-client$/, renderAddClient],
+  [/^#\/assessment\/(\d+)$/, (m) => renderAssessment(m[1])],
+  [/^#\/client\/(\d+)$/, (m) => renderClient(m[1])],
+  [/^#\/book(\?.*)?$/, (m) => renderBook(location.hash.split('?')[1] || ''), 'trainer'],
+  [/^#\/start\/(\d+)$/, (m) => renderStart(m[1]), 'trainer'],
+  [/^#\/active\/(\d+)$/, (m) => renderActive(m[1]), 'trainer'],
+  [/^#\/end\/(\d+)$/, (m) => renderEnd(m[1]), 'trainer'],
+  [/^#\/confirm\/(\d+)$/, (m) => renderConfirm(m[1])],
+  [/^#\/sessions$/, renderTrainerSessions, 'trainer'],
+  [/^#\/incentive$/, renderIncentive, 'trainer'],
+  [/^#\/portal$/, renderPortal, 'client'],
+  [/^#\/fm\/dashboard$/, renderFMDashboard, 'fm'],
+  [/^#\/fm\/floor$/, renderFMFloor, 'fm'],
+  [/^#\/fm\/trainers$/, renderFMTrainers, 'fm'],
+  [/^#\/fm\/trainer\/(\d+)$/, (m) => renderFMTrainer(m[1]), 'fm'],
+  [/^#\/fm\/clients$/, renderFMClients, 'fm'],
+  [/^#\/fm\/sessions(\?.*)?$/, (m) => renderFMSessions(location.hash.split('?')[1] || ''), 'fm'],
+  [/^#\/fm\/session\/(\d+)$/, (m) => renderFMSessionDetail(m[1]), 'fm'],
+  [/^#\/fm\/packages$/, renderFMPackages, 'fm'],
+  [/^#\/fm\/leakage$/, renderFMLeakage, 'fm'],
+  [/^#\/fm\/incentives$/, renderFMIncentives, 'fm'],
+  [/^#\/fm\/rules$/, renderFMRules, 'fm'],
+  [/^#\/fm\/audit$/, renderFMAudit, 'fm'],
+  [/^#\/fm\/notifications$/, renderFMNotifications, 'fm'],
+];
+
+async function render() {
+  stopTimer();
+  if (!USER) return renderLogin();
+  const hash = location.hash || (USER.role === 'fm' ? '#/fm/dashboard' : USER.role === 'client' ? '#/portal' : '#/home');
+  if (!location.hash) { location.hash = hash; return; }
+  for (const [re, fn] of routes) {
+    const m = hash.match(re);
+    if (m) { try { await fn(m); } catch (e) { app.innerHTML = mobileShell('', `<div class="card"><b>Something went wrong</b><div class="muted mt">${esc(e.message)}</div><button class="btn btn-ghost mt" onclick="App.logout()">Back to login</button></div>`); } return; }
+  }
+  // default per role
+  location.hash = USER.role === 'fm' ? '#/fm/dashboard' : USER.role === 'client' ? '#/portal' : '#/home';
+}
+
+window.addEventListener('hashchange', render);
+
+// ?demo=trainer|fm|client — one-tap auto-login, used for screenshots/previews.
+async function boot() {
+  const demo = new URLSearchParams(location.search).get('demo');
+  const map = { trainer: 'aman@ptcontrol.app', fm: 'guri@ptcontrol.app', client: 'rahul@client.app' };
+  if (demo && map[demo] && (!USER || USER.role !== demo)) {
+    try { setUser(await api('POST', '/login', { identifier: map[demo], password: '1234' })); } catch (e) {}
+  }
+  render();
+}
+boot();
+
+</script>
+</body>
+</html>
